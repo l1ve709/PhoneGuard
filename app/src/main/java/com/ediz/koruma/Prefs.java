@@ -25,4 +25,7 @@ public class Prefs {
 
     public static int wrongSmsCount(Context c) { return sp(c).getInt("wrong_sms", 0); }
     public static void setWrongSmsCount(Context c, int v) { sp(c).edit().putInt("wrong_sms", v).apply(); }
+
+    public static boolean rebootAlert(Context c) { return sp(c).getBoolean("reboot_alert", true); }
+    public static void setRebootAlert(Context c, boolean v) { sp(c).edit().putBoolean("reboot_alert", v).apply(); }
 }

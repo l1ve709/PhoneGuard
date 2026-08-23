@@ -93,4 +93,7 @@
     <string name="photo_failed">تعذر حفظ الصورة</string>
     <string name="camera_error">الكاميرا غير متاحة: %s</string>
     <string name="no_front_camera">لا توجد كاميرا أمامية</string>
+    <string name="sms_shutdown">⚠️ PhoneGuard: يتم إيقاف تشغيل هذا الهاتف!\nآخر موقع: %s</string>
+    <string name="sms_reboot_fmt">🔄 تمت إعادة تشغيل الهاتف! الموقع: %1$s\nالوقت: %2$s</string>
+    <string name="lbl_reboot_alert">تنبيه SMS عند إيقاف الهاتف أو إعادة تشغيله</string>
 </resources>

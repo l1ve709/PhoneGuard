@@ -24,6 +24,12 @@ public class LocationHelper {
                 + " (±" + (int) l.getAccuracy() + "m)";
     }
 
+    public static String lastKnownLink(Context c, String fallback) {
+        if (!hasPermission(c)) return fallback;
+        Location l = bestLastKnown((LocationManager) c.getSystemService(Context.LOCATION_SERVICE));
+        return l != null ? link(l) : fallback;
+    }
+
     public static void request(Context c, final long timeoutMs, final Callback cb) {
         if (!hasPermission(c)) { cb.onResult(c.getString(R.string.sms_no_permission)); return; }
         LocationManager lm = (LocationManager) c.getSystemService(Context.LOCATION_SERVICE);

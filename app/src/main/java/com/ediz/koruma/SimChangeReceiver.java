@@ -18,8 +18,15 @@ public class SimChangeReceiver extends BroadcastReceiver {
     public void onReceive(Context c, Intent intent) {
         String action = intent.getAction();
         if (action == null) return;
-        if (Intent.ACTION_BOOT_COMPLETED.equals(action)
-                || Intent.ACTION_USER_PRESENT.equals(action)) {
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            if (Prefs.rebootAlert(c) && !Prefs.trusted(c).isEmpty()) {
+                Intent i = new Intent(c, LocateService.class);
+                i.putExtra("silent", true);
+                i.putExtra("reason", "reboot");
+                try { c.startForegroundService(i); } catch (Throwable ignored) { }
+            }
+            check(c);
+        } else if (Intent.ACTION_USER_PRESENT.equals(action)) {
             check(c);
         } else if ("android.telephony.action.SIM_CARD_STATE_CHANGED".equals(action)) {
             int state = intent.getIntExtra("android.telephony.extra.SIM_STATE", -1);

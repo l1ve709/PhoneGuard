@@ -81,6 +81,14 @@
             android:backgroundTint="@color/accent"
             android:text="@string/btn_battery" />
 
+        <CheckBox
+            android:id="@+id/cbRebootAlert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:checked="true"
+            android:text="@string/lbl_reboot_alert" />
+
         <TextView
             android:id="@+id/tvStatus"
             android:layout_width="match_parent"

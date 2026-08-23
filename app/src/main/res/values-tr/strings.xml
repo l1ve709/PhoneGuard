@@ -93,4 +93,7 @@
     <string name="photo_failed">Fotoğraf kaydedilemedi</string>
     <string name="camera_error">Kamera erişilemedi: %s</string>
     <string name="no_front_camera">Ön kamera yok</string>
+    <string name="sms_shutdown">⚠️ Koruma: Bu telefon kapatılıyor!\nSon konum: %s</string>
+    <string name="sms_reboot_fmt">🔄 Telefon yeniden başlatıldı! Konum: %1$s\nZaman: %2$s</string>
+    <string name="lbl_reboot_alert">Telefon kapatıldığında veya yeniden başlatıldığında SMS uyarısı</string>
 </resources>

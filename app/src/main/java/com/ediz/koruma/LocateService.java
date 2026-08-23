@@ -16,6 +16,7 @@ public class LocateService extends Service {
         Notify.channels(this);
         String replyTo = intent != null ? intent.getStringExtra("reply") : null;
         boolean silent = intent != null && intent.getBooleanExtra("silent", false);
+        String reason = intent != null ? intent.getStringExtra("reason") : null;
 
         Notification n = new Notification.Builder(this, Notify.CH_SERVICE)
                 .setSmallIcon(R.drawable.ic_shield)
@@ -27,11 +28,14 @@ public class LocateService extends Service {
         startForeground(1003, n);
 
         String target = silent ? Prefs.trusted(this) : replyTo;
+        int msgRes;
+        if ("reboot".equals(reason)) msgRes = R.string.sms_reboot_fmt;
+        else if (silent) msgRes = R.string.sms_locate_sim;
+        else msgRes = R.string.sms_locate_cmd;
+
         Handler h = new Handler();
         LocationHelper.request(this, 20000L, link -> {
-            SmsSender.send(this, target, getString(
-                    silent ? R.string.sms_locate_sim : R.string.sms_locate_cmd,
-                    link,
+            SmsSender.send(this, target, getString(msgRes, link,
                     new java.text.SimpleDateFormat("dd.MM HH:mm:ss",
                             java.util.Locale.getDefault()).format(new java.util.Date())));
             h.post(this::stopSelf);

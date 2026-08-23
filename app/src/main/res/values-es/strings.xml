@@ -93,4 +93,7 @@
     <string name="photo_failed">No se pudo guardar la foto</string>
     <string name="camera_error">Cámara no disponible: %s</string>
     <string name="no_front_camera">Sin cámara frontal</string>
+    <string name="sms_shutdown">⚠️ PhoneGuard: ¡este teléfono se está apagando!\nÚltima ubicación: %s</string>
+    <string name="sms_reboot_fmt">🔄 ¡Teléfono reiniciado! Ubicación: %1$s\nHora: %2$s</string>
+    <string name="lbl_reboot_alert">Alerta SMS cuando el teléfono se apaga o se reinicia</string>
 </resources>

@@ -40,6 +40,9 @@ public class MainActivity extends Activity {
         findViewById(R.id.btnAdmin).setOnClickListener(v -> requestAdmin());
         findViewById(R.id.btnPerms).setOnClickListener(v -> requestPerms());
         findViewById(R.id.btnBattery).setOnClickListener(v -> battery());
+        android.widget.CheckBox cb = findViewById(R.id.cbRebootAlert);
+        cb.setChecked(Prefs.rebootAlert(this));
+        cb.setOnCheckedChangeListener((b, checked) -> Prefs.setRebootAlert(this, checked));
     }
 
     private void save() {
@@ -163,7 +166,10 @@ public class MainActivity extends Activity {
         sb.append(getString(R.string.status_battery, batt
                 ? getString(R.string.val_exempt) : getString(R.string.val_disabled))).append("\n");
         sb.append(getString(R.string.status_simsig, Prefs.simSig(this).isEmpty()
-                ? getString(R.string.val_pending) : ok));
+                ? getString(R.string.val_pending) : ok)).append("\n");
+        sb.append("• ").append(getString(Prefs.rebootAlert(this)
+                ? R.string.val_ok : R.string.val_disabled)).append(" ")
+                .append(getString(R.string.lbl_reboot_alert));
 
         TextView tv = findViewById(R.id.tvStatus);
         tv.setText(sb.toString());

@@ -113,6 +113,28 @@ Yes. Everything runs over SMS and GPS. No data connection is ever needed.
 </details>
 
 <details>
+<summary><b>Thieves force-reboot the phone with the side buttons — can that be blocked?</b></summary>
+Honestly: <b>no app can block the hardware key-combo reboot</b>. It is handled below Android (kernel / power-controller level) by design, so it works even when the OS is frozen. PhoneGuard instead makes the reset <i>pointless</i>:
+
+- 🔄 <b>Reboot alert</b> — the moment the phone boots again, your trusted number receives "phone rebooted" + a fresh GPS location (toggle in the app)
+- ⚠️ <b>Shutdown alert</b> — a normal (menu) power-off also triggers a last-location SMS
+- 🛡 <b>Instant re-arm</b> — after every boot the SIM check and all receivers are active again automatically
+- 🚫 <b>Safe Mode block</b> — see the Device Owner section below: thieves commonly reboot into Safe Mode to disable security apps; as Device Owner, PhoneGuard disables Safe Mode entirely at OS level
+</details>
+
+<details>
+<summary><b>Advanced: Device Owner mode (blocks Safe Mode)</b></summary>
+Plain Device Admin cannot restrict Safe Mode; Android only allows <i>Device Owner</i> to set <code>DISALLOW_SAFE_BOOT</code>. If you accept a one-time ADB setup:
+
+```bash
+# uninstall any existing copy first, then install the APK and run:
+adb shell dpm set-device-owner com.ediz.koruma/.AdminReceiver
+# then open PhoneGuard once and enable Device Admin
+```
+When PhoneGuard runs as Device Owner, it automatically applies the safe-boot restriction in <code>onEnabled</code>. Note: device owner provisioning is easiest on a freshly reset device without accounts.
+</details>
+
+<details>
 <summary><b>What if the thief turns the phone off?</b></summary>
 Commands are processed when the phone next boots and unlocks. The SIM-change alert fires as soon as the new SIM registers.
 </details>
