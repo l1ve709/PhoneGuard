@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Koruma Kam</string>
+    <string name="app_name">PhoneGuard</string>
     <string name="admin_desc">Telefonunuz çalınırsa uzaktan kilitleme ve silme yetkileri</string>
     <string name="admin_disable_warn">Koruma Kam devre dışı kalırsa uzaktan kilitleme ve silme çalışmaz. Devam edilsin mi?</string>
     <string name="tagline_setup">Çalınma önleme sistemi — kurulumu tamamlayın</string>

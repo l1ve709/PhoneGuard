@@ -1,105 +1,145 @@
-# 🛡 Koruma Kam (PhoneGuard)
+<div align="center">
 
-Samsung A56 (Android 14/15, One UI) başta olmak üzere tüm Android 8.0+ cihazlar için tasarlanmış, **çalınma ve kayıp önleme** uygulaması. Uygulama Google Play dışı (sideload) kullanım içindir.
+# 🛡️ PhoneGuard
 
-## 🌍 Diller / Languages
+**Open-source anti-theft protection for Android — your phone guards itself.**
 
-Varsayılan dil **İngilizce**dir; uygulama telefonun sistem diline göre otomatik yerelleşir:
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/l1ve709/PhoneGuard)](https://github.com/l1ve709/PhoneGuard/releases)
+[![Platform](https://img.shields.io/badge/platform-Android%208%2B-blue)](#-requirements)
+[![Stars](https://img.shields.io/github/stars/l1ve709/PhoneGuard?style=flat)](https://github.com/l1ve709/PhoneGuard/stargazers)
+[![Language](https://img.shields.io/badge/UI-EN%20%7C%20TR%20%7C%20DE%20%7C%20ES%20%7C%20FR%20%7C%20AR-orange)](#-languages)
 
-🇬🇧 English (default) · 🇹🇷 Türkçe · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇸🇦 العربية
+*No cloud account. No subscription. No server — everything works over plain SMS.*
 
-SMS komutları **her dilde çalışır**: hem İngilizce (`locate`, `alarm`, `stop`, `lock`, `wipe`, `photo`, `info`, `hide`, `show`, `ring`) hem Türkçe (`konum`, `alarm`, `durdur`, `kilit`, `sil`, `foto`, `bilgi`, `gizle`, `ac`, `ses`) anahtar kelimeleri kabul edilir — böylece telefonun dili ne olursa olsun komutlar bozulmaz.
+**English** | [Türkçe](docs/README.tr.md)
 
-## ✨ Özellikler
+<img src="docs/img/banner.png" alt="PhoneGuard banner" width="100%"/>
 
-| Özellik | Açıklama |
+<a href="docs/img/mockup-setup.png"><img src="docs/img/mockup-setup.png" width="250" align="left"/></a>
+<a href="docs/img/mockup-alarm.png"><img src="docs/img/mockup-alarm.png" width="250" alt="siren screen"/></a>
+<a href="docs/img/mockup-sms.png"><img src="docs/img/mockup-sms.png" width="250" alt="remote SMS commands"/></a>
+
+</div>
+
+---
+
+## 📖 What is PhoneGuard?
+
+PhoneGuard turns a stolen or lost phone into a trap: it silently reports its location, blasts a siren, photographs the thief and can wipe itself — all triggered by simple SMS commands that you send from any other phone. There is **no server, no account, no internet requirement**: if the SIM card survives, you stay in control.
+
+| | |
 |---|---|
-| 🔔 SIM Değişikliği Alarmı | Hırsız SIM kartı değiştirirse güvenilir numaranıza otomatik SMS + GPS konumu gönderilir |
-| 📍 Uzaktan Konum Takibi | SMS ile harita linki döner (GPS + şebeke, arka planda çalışır) |
-| 🚨 Yüksek Sesli Siren | Telefon sessiz modda olsa bile medya sesi maksimumda çalar, ekran aydınlanır |
-| 🔒 Uzaktan Kilitleme | Ekranı kilitler, isterseniz yeni şifre belirler |
-| 💣 Fabrika Ayarları | Kişisel verileri uzaktan siler |
-| 📸 Hırsız Fotoğrafı | Ön kameradan gizlice fotoğraf çeker, galeriye kaydeder |
-| 🕵 Gizli Mod | Uygulama menüden kaybolur, sadece SMS komutuyla geri gelir |
-| ⛔ Yanlış PIN Koruması | Uygulamaya veya SMS'e 3 kez yanlış PIN → fotoğraf + uyarı SMS'i |
-| 🔄 Otomatik Devamlılık | Cihaz yeniden başlasa da koruma aktif kalır |
-| 🔋 Samsung Pil Optimizasyonu | Muafiyet isteği ile agresif kapatmaya karşı korunur |
+| 📍 | **Remote location** — replies with a Google Maps link (GPS + network) |
+| 🔔 | **SIM-change alarm** — thief swaps the SIM? Your trusted number gets an instant alert + location |
+| 🚨 | **Loud siren** — max volume even in silent mode, screen lights up |
+| 📸 | **Intruder selfie** — front-camera photo after 3 wrong PIN attempts (app *or* SMS) |
+| 🔒 | **Remote lock** — lock the screen, optionally set a new passcode |
+| 💣 | **Remote wipe** — factory reset via Device Admin |
+| 🕵️ | **Hidden mode** — app vanishes from the launcher; only an SMS brings it back |
+| ♻️ | **Boot persistence** — protection survives reboots |
+| 🔋 | **Samsung-proof** — battery-optimization exemption request (tested on One UI 6/7) |
 
-## 📲 Kurulum
+## ⌨️ SMS Commands
 
-1. `KorumaKam-v1.0.apk` dosyasını telefonunuza kopyalayın ve açın
-2. "Bilinmeyen kaynaklara izin ver" deyin
-3. Uygulamada sırayla:
-   - **PIN** (min 6 hane) ve **güvenilir numara** girip kaydedin
-   - **Cihaz yöneticisini** etkinleştirin
-   - **İzinleri** verin (SMS, konum, telefon, bildirim)
-   - **Pil optimizasyonundan** muaf tutun
-4. Ayarlar > Pil > Uygulama uyku modu listesinden çıkarın (One UI)
-
-## 📱 SMS Komutları
-
-Tüm komutlar PIN ile başlar. Örnek: PIN'iniz `482913` ise (İngilizce ve Türkçe karşılıklar):
+Prefix every command with your PIN. If your PIN is `482913`:
 
 ```
-482913 konum / locate     → 📍 harita linki ile yanıt verir
-482913 alarm / alarm      → 🚨 siren başlatır (sessiz modda bile)
-482913 durdur / stop      → sireni kapatır (uygulamadan PIN ile de olur)
-482913 kilit 9999 / lock  → ekranı kilitler + yeni şifre 9999
-482913 sil / wipe         → 💣 fabrika ayarlarına döner
-482913 foto / photo       → 📸 ön kamera fotoğrafı çeker
-482913 bilgi / info       → batarya, operatör, hat, yönetici durumu
-482913 gizle / hide       → uygulama ikonunu gizler
-482913 ac / show          → uygulamayı geri getirir
-482913 ses / ring         → zil profilini normale alır
+482913 locate        → 📍 map link with live position
+482913 alarm         → 🚨 start the siren (works in silent mode)
+482913 stop          → silence the siren
+482913 lock 9999     → lock screen + set new passcode 9999
+482913 wipe          → 💣 factory reset
+482913 photo         → 📸 secret front-camera selfie
+482913 info          → battery, carrier, line, admin status report
+482913 hide          → hide the app icon
+482913 show          → restore the app icon
+482913 ring          → reset ringer to normal
 ```
 
-## 🔨 Derleme
+> Turkish keywords also work in every language build: `konum`, `alarm`, `durdur`, `kilit`, `sil`, `foto`, `bilgi`, `gizle`, `ac`, `ses` — so commands never break, no matter what language the phone uses.
 
-Gereksinim: JDK 17, Android SDK (platform 34, build-tools 34)
+## 📲 Installation
+
+1. Grab the latest APK from [**Releases**](https://github.com/l1ve709/PhoneGuard/releases)
+2. Open it and allow *"install unknown apps"*
+3. Complete the 4-step setup inside the app:
+   - Set a **PIN** (min. 6 digits) + a **trusted number** (a second phone you own)
+   - Enable **Device Admin** (required for remote lock/wipe)
+   - Grant **permissions** (SMS · Location · Phone · Notifications)
+   - Exclude from **battery optimization**
+4. On Samsung/One UI: also remove the app from the *sleeping apps* list
+
+### Requirements
+- Android **8.0+** (targeting Android 14)
+- A second phone as the trusted number (any dumbphone works!)
+
+## 🌍 Languages
+
+The UI follows the device system language automatically:
+
+🇬🇧 English *(default)* · 🇹🇷 Türkçe · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇸🇦 العربية
+
+Missing your language? [Open a PR](CONTRIBUTING.md) adding `values-xx/strings.xml` — it's ~60 strings.
+
+## 🏗️ Building from Source
 
 ```bash
-# 1) imzalama anahtarı üret
+# 1) create your signing key
 keytool -genkeypair -v -keystore app/koruma.keystore -alias koruma \
   -keyalg RSA -keysize 2048 -validity 10950 \
-  -storepass SIFRENIZ -keypass SIFRENIZ \
-  -dname "CN=PhoneGuard"
+  -storepass YOURPASS -keypass YOURPASS -dname "CN=PhoneGuard"
 
-# 2) imzalama bilgilerini repoya dahil olmayan dosyaya yaz
+# 2) signing config lives OUTSIDE the repo
 cat > koruma-signing.properties <<EOF
 storeFile=app/koruma.keystore
-storePassword=SIFRENIZ
+storePassword=YOURPASS
 keyAlias=koruma
-keyPassword=SIFRENIZ
+keyPassword=YOURPASS
 EOF
 
-# 3) derle
+# 3) build
 ./gradlew assembleRelease
-# Çıktı: app/build/outputs/apk/release/app-release.apk
+# → app/build/outputs/apk/release/app-release.apk
 ```
 
-> `koruma-signing.properties` ve keystore dosyası `.gitignore` ile hariç tutulur; repoya asla şifre/anahtar commit etmeyin.
+Tags starting with `v` automatically produce a debug-signed APK via GitHub Actions.
 
-## ⚠️ Sınırlar ve Yasal Not
+## ❓ FAQ
 
-- Cihaz **kilitliyken/kapalıyken** SMS işlenemez (SIM PIN kapalı olmalı); internet açıldığında komutlar işlenir.
-- Android 10+ bazı kimlik bilgilerini kısıtlar; SIM tespiti operatör/hat/ICCID kombinasyonuyla yapılır.
-- Bu araç **yalnızca kendi cihazınızı** veya açık rızasıyla sahip olduğunuz cihazları korumak içindir. Sahibinin bilgisi ve rızası dışında bir cihaza kurmak, izlemek veya uzaktan kontrol etmek çoğu ülkede suçtur (KVKK, GDPR, TCK vb.). Geliştirici kötüye kullanımdan sorumlu tutulamaz.
+<details>
+<summary><b>Does it work without internet / mobile data?</b></summary>
+Yes. Everything runs over SMS and GPS. No data connection is ever needed.
+</details>
 
-## 📁 Yapı
+<details>
+<summary><b>What if the thief turns the phone off?</b></summary>
+Commands are processed when the phone next boots and unlocks. The SIM-change alert fires as soon as the new SIM registers.
+</details>
 
-```
-app/src/main/java/com/ediz/koruma/
-├── MainActivity.java      → kurulum sihirbazı (PIN, numara, izinler)
-├── PinActivity.java       → uygulama kilidi + hırsız selfie tetikleyicisi
-├── AlarmActivity.java     → tam ekran siren ekranı
-├── SmsCommandReceiver.java→ uzak SMS komut işleyici
-├── SimChangeReceiver.java → boot + SIM değişim algılama
-├── LocateService.java     → foreground konum servisi
-├── AlarmService.java      → siren servisi (mediaPlayback)
-├── PhotoService.java      → ön kamera servisi (camera)
-├── LocationHelper.java    → GPS/network konum sağlayıcı
-├── AdminReceiver.java     → device admin (kilit/silme yetkisi)
-├── SmsSender.java         → çok parçalı SMS gönderimi
-├── Prefs.java             → SharedPreferences yardımcısı
-└── Notify.java            → bildirim kanalları
-```
+<details>
+<summary><b>Can I track my own family's phones?</b></summary>
+Technically yes, but installing surveillance software on devices you don't own — or without the owner's informed consent — is illegal in most jurisdictions. This tool is for protecting <i>your own</i> hardware.
+</details>
+
+<details>
+<summary><b>Why isn't it on Google Play?</b></summary>
+Google Play policies restrict default-SMS-handler and background-location apps of this type. Sideloading keeps it permission-complete and free.
+</details>
+
+<details>
+<summary><b>Is the APK reproducible?</b></summary>
+Releases are built by GitHub Actions from this exact source. You can always build it yourself.
+</details>
+
+## 🤝 Contributing
+
+Translations, bug fixes and features are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues → [SECURITY.md](SECURITY.md).
+
+## ⚠️ Legal Disclaimer
+
+This software is intended **solely for protecting devices you own or have explicit permission to monitor**. Installing it on another person's device without their knowledge and consent may violate criminal law (e.g., TCK, GDPR, computer fraud & abuse statutes). The authors assume no liability for misuse.
+
+## 📜 License
+
+[MIT](LICENSE) © 2026 — free to use, modify and share.
