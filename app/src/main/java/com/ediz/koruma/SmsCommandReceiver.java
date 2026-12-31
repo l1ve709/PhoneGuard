@@ -12,8 +12,16 @@ import android.telephony.SmsMessage;
 import android.telephony.TelephonyManager;
 
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 public class SmsCommandReceiver extends BroadcastReceiver {
+
+    /** Digits followed by a known command. Keep in sync with the switch in handle(). */
+    private static final Pattern COMMAND_ATTEMPT = Pattern.compile(
+            "\\d{4,}\\s*(?:(?:kilit|lock)(?:\\s.*)?"
+                    + "|konum|locate|position|alarm|siren|durdur|stop|sil|wipe|foto|photo"
+                    + "|bilgi|info|status|gizle|hide|ac|show|unhide|ses|ring|sound)",
+            Pattern.DOTALL);
 
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -101,7 +109,9 @@ public class SmsCommandReceiver extends BroadcastReceiver {
     }
 
     private void wrongSms(Context c, String from, String body) {
-        if (from == null || body == null || body.trim().length() < 4) return;
+        if (from == null || body == null) return;
+        // Ordinary messages (chats, OTP codes) must not count as wrong-PIN attempts
+        if (!COMMAND_ATTEMPT.matcher(body.trim().toLowerCase(Locale.ROOT)).matches()) return;
         int n = Prefs.wrongSmsCount(c) + 1;
         Prefs.setWrongSmsCount(c, n);
         if (n >= 3) {

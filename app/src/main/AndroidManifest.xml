@@ -28,6 +28,9 @@
         android:label="@string/app_name"
         android:theme="@style/Theme.Koruma">
 
+        <!-- Must be declared before MainAlias: Android rejects the APK if the alias target is missing -->
+        <activity android:name=".MainActivity" android:exported="false" />
+
         <!-- Gizli mod icin alias (kapatilinca uygulama menuden kaybolur) -->
         <activity-alias
             android:name=".MainAlias"
