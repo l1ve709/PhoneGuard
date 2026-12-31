@@ -6,7 +6,7 @@ import android.view.WindowManager;
 import android.widget.EditText;
 
 public class AlarmActivity extends BaseActivity {
-    private final Runnable close = this::finish;
+    private final Runnable close = this::finishAndRemoveTask;
 
     @Override protected boolean needsPin() { return false; }
 
@@ -27,11 +27,11 @@ public class AlarmActivity extends BaseActivity {
             et.setText("");
             if (!ok) return;
             GuardService.run(this, GuardService.SIREN_STOP, null);
-            finish();
+            finishAndRemoveTask();
         });
         Siren.onStopped = close;
         // In case the siren was already stopped while this screen was on its way
-        et.postDelayed(() -> { if (!Siren.isOn()) finish(); }, 3000);
+        et.postDelayed(() -> { if (!Siren.isOn()) finishAndRemoveTask(); }, 3000);
     }
 
     @Override

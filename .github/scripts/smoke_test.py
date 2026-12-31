@@ -118,8 +118,9 @@ def siren():
 
 
 def siren_screen():
+    # Only the "Hist" lines list open screens; others also mention the last one that was closed
     dump = shell("dumpsys activity activities", check=False)
-    return bool(re.search(r"ActivityRecord\{[^\n]*\.AlarmActivity", dump))
+    return bool(re.search(r"Hist\s+#\d+: ActivityRecord\{[^\n]*\.AlarmActivity", dump))
 
 
 def guard():
