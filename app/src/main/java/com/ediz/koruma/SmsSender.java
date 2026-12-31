@@ -50,7 +50,7 @@ public class SmsSender {
 
     private static SmsManager manager(Context c) {
         int sub = SubscriptionManager.getDefaultSmsSubscriptionId();
-        if (!SubscriptionManager.isValidSubscriptionId(sub)
+        if (sub == SubscriptionManager.INVALID_SUBSCRIPTION_ID
                 && c.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
             // Dual-SIM phone set to "always ask": use the first active SIM
             List<SubscriptionInfo> l = c.getSystemService(SubscriptionManager.class).getActiveSubscriptionInfoList();
@@ -59,10 +59,10 @@ public class SmsSender {
         // SmsManager is available as a system service only since Android 12
         SmsManager sm = c.getSystemService(SmsManager.class);
         if (sm == null) {
-            return SubscriptionManager.isValidSubscriptionId(sub)
+            return sub != SubscriptionManager.INVALID_SUBSCRIPTION_ID
                     ? SmsManager.getSmsManagerForSubscriptionId(sub) : SmsManager.getDefault();
         }
-        return SubscriptionManager.isValidSubscriptionId(sub) && android.os.Build.VERSION.SDK_INT >= 31
+        return sub != SubscriptionManager.INVALID_SUBSCRIPTION_ID && android.os.Build.VERSION.SDK_INT >= 31
                 ? sm.createForSubscriptionId(sub) : sm;
     }
 

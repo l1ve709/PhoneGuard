@@ -134,8 +134,8 @@ public class SmsCommandReceiver extends BroadcastReceiver {
         PendingResult pending = goAsync();
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             try {
-                // Since Android 14 wipeData() refuses to reset the primary user
-                if (Build.VERSION.SDK_INT >= 34) dpm.wipeDevice(0);
+                // wipeDevice() is reserved for device owners
+                if (Build.VERSION.SDK_INT >= 34 && dpm.isDeviceOwnerApp(c.getPackageName())) dpm.wipeDevice(0);
                 else dpm.wipeData(0);
             } catch (RuntimeException e) {
                 Log.e("PhoneGuard", "Wipe failed", e);

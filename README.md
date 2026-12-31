@@ -76,7 +76,7 @@ If Android calls a setting *restricted* (Android 13+), open the system's *App in
 > **Updating from 1.2.1:** your PIN and trusted number are kept. Open the app once afterwards and complete any line marked ❌.
 
 ### Requirements
-- Android **8.0+** (targeting Android 14)
+- Android **8.0+** (tested automatically on Android 8, 12 and 14)
 - A second phone as the trusted number (any dumbphone works!)
 
 ## 🌍 Languages
