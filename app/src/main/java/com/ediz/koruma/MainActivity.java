@@ -29,7 +29,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle s) {
         super.onCreate(s);
-        if (!Prefs.sessionUnlocked(this)) {
+        // On first launch there is no PIN to ask for yet
+        if (!Prefs.pin(this).isEmpty() && !Prefs.sessionUnlocked(this)) {
             startActivity(new Intent(this, PinActivity.class));
             finish();
             return;
@@ -55,6 +56,7 @@ public class MainActivity extends Activity {
         if (t.isEmpty()) { toast(getString(R.string.err_trusted_missing)); return; }
 
         Prefs.setPin(this, p1);
+        Prefs.setSessionUnlocked(this, true);
         Prefs.setTrusted(this, t);
         SimChangeReceiver.refreshSignature(this);
         toast(getString(R.string.msg_saved));
