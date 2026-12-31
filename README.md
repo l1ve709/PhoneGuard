@@ -26,49 +26,54 @@
 
 ## 📖 What is PhoneGuard?
 
-PhoneGuard turns a stolen or lost phone into a trap: it silently reports its location, blasts a siren, photographs the thief and can wipe itself — all triggered by simple SMS commands that you send from any other phone. There is **no server, no account, no internet requirement**: if the SIM card survives, you stay in control.
+PhoneGuard helps you find and protect a lost or stolen phone. You control it with SMS commands from any other phone, and it alerts you by itself when something suspicious happens. There is **no PhoneGuard server and no account**. Everything except the optional Telegram delivery works without internet.
 
 | | |
 |---|---|
-| 📍 | **Remote location** — replies with a Google Maps link (GPS + network) |
-| 🔔 | **SIM-change alarm** — thief swaps the SIM? Your trusted number gets an instant alert + location |
-| 🚨 | **Loud siren** — max volume even in silent mode, screen lights up |
-| 📸 | **Intruder selfie** — front-camera photo after 3 wrong PIN attempts (app *or* SMS) |
-| 🔒 | **Remote lock** — lock the screen, optionally set a new passcode |
-| 💣 | **Remote wipe** — factory reset via Device Admin |
-| 🕵️ | **Hidden mode** — app vanishes from the launcher; only an SMS brings it back |
-| ♻️ | **Boot persistence** — protection survives reboots |
-| 🔋 | **Samsung-proof** — battery-optimization exemption request (tested on One UI 6/7) |
+| 📍 | **Remote location** — replies with a map link, once or repeatedly (`track`) |
+| 🔔 | **SIM-change alert** — a new SIM card triggers an alert with the location |
+| 🚨 | **Siren** — plays on the alarm channel, even in silent mode |
+| 📸 | **Intruder photo** — front-camera photo after 3 wrong PINs in the app *or on the lock screen* |
+| 🔌 | **Unattended mode** — siren and alert when the charger is unplugged or the phone is moved |
+| 🔋 | **Low battery, shutdown and reboot alerts** — with the last or current location |
+| 🔒 | **Remote lock and wipe** — through Device Admin |
+| 🗂 | **Incident history** — encrypted on the phone for 30 days, CSV export |
+| ✈️ | **Telegram (optional)** — alerts and photos through your own bot, resent when the connection returns |
+| 👥 | **Up to three trusted numbers** |
 
 ## ⌨️ SMS Commands
 
 Prefix every command with your PIN. If your PIN is `482913`:
 
 ```
-482913 locate        → 📍 map link with live position
+482913 locate        → 📍 map link with the position
+482913 track 15      → position every 15 minutes, 12 times (5–120 min)
+482913 untrack       → stop tracking
 482913 alarm         → 🚨 start the siren (works in silent mode)
-482913 stop          → silence the siren
-482913 lock 9999     → lock screen + set new passcode 9999
+482913 stop          → stop the siren and unattended mode
+482913 lock          → lock the screen
 482913 wipe          → 💣 factory reset
-482913 photo         → 📸 secret front-camera selfie
-482913 info          → battery, carrier, line, admin status report
+482913 photo         → 📸 front-camera photo
+482913 info          → battery, carrier and protection status
 482913 hide          → hide the app icon
 482913 show          → restore the app icon
-482913 ring          → reset ringer to normal
+482913 ring          → turn the ringer up
 ```
 
-> Turkish keywords also work in every language build: `konum`, `alarm`, `durdur`, `kilit`, `sil`, `foto`, `bilgi`, `gizle`, `ac`, `ses` — so commands never break, no matter what language the phone uses.
+> Turkish keywords also work in every language build: `konum`, `takip`, `takipdur`, `alarm`, `durdur`, `kilit`, `sil`, `foto`, `bilgi`, `gizle`, `ac`, `ses` — so commands never break, no matter what language the phone uses.
 
 ## 📲 Installation
 
 1. Grab the latest APK from [**Releases**](https://github.com/l1ve709/PhoneGuard/releases)
 2. Open it and allow *"install unknown apps"*
-3. Complete the 4-step setup inside the app:
-   - Set a **PIN** (min. 6 digits) + a **trusted number** (a second phone you own)
-   - Enable **Device Admin** (required for remote lock/wipe)
-   - Grant **permissions** (SMS · Location · Phone · Notifications)
-   - Exclude from **battery optimization**
-4. On Samsung/One UI: also remove the app from the *sleeping apps* list
+3. Open PhoneGuard and save a **PIN** (6–12 digits) and at least one **trusted number**
+4. Tap every line marked ❌ until the status says that protection is fully set up
+5. Use **Send a test alert** and **Take a test photo** to check that everything works
+6. On Samsung/One UI: also add the app to *Never sleeping apps* (Settings → Battery → Background usage limits)
+
+If Android calls a setting *restricted* (Android 13+), open the system's *App info* page for PhoneGuard, tap ⋮ and choose *Allow restricted settings*.
+
+> **Updating from 1.2.1:** your PIN and trusted number are kept. Open the app once afterwards and complete any line marked ❌.
 
 ### Requirements
 - Android **8.0+** (targeting Android 14)
@@ -103,13 +108,20 @@ EOF
 # → app/build/outputs/apk/release/app-release.apk
 ```
 
-Tags starting with `v` build a signed APK via GitHub Actions, test that it installs and starts on Android 8, 12 and 14 emulators, and attach it to the release.
+Tags starting with `v` build a signed APK via GitHub Actions, run an end-to-end test on Android 8, 12 and 14 emulators, and attach it to the release.
+
+## ⚠️ What Android does not allow
+
+- **Photos after a reboot:** on Android 11+ the camera stays unavailable in the background until PhoneGuard has been opened once. `info` tells you whether remote photos are ready.
+- **SMS commands after a reboot:** Android delivers SMS to apps only after the first screen unlock. The reboot and SIM alerts do not have to wait for that.
+- **Changing the screen passcode:** no longer possible for apps since Android 8.
+- **SMS is not a secure channel:** commands contain your PIN in plain text. Turn on *Accept commands only from trusted numbers*, and choose a PIN that you use nowhere else.
 
 ## ❓ FAQ
 
 <details>
 <summary><b>Does it work without internet / mobile data?</b></summary>
-Yes. Everything runs over SMS and GPS. No data connection is ever needed.
+Yes. Commands and alerts run over SMS and GPS. Only the optional Telegram delivery needs a data connection.
 </details>
 
 <details>
@@ -117,7 +129,7 @@ Yes. Everything runs over SMS and GPS. No data connection is ever needed.
 Honestly: <b>no app can block the hardware key-combo reboot</b>. It is handled below Android (kernel / power-controller level) by design, so it works even when the OS is frozen. PhoneGuard instead makes the reset <i>pointless</i>:
 
 - 🔄 <b>Reboot alert</b> — the moment the phone boots again, your trusted number receives "phone rebooted" + a fresh GPS location (toggle in the app)
-- ⚠️ <b>Shutdown alert</b> — a normal (menu) power-off also triggers a last-location SMS
+- ⚠️ <b>Shutdown alert</b> — a normal (menu) power-off triggers a last-location SMS, if the phone still manages to send it
 - 🛡 <b>Instant re-arm</b> — after every boot the SIM check and all receivers are active again automatically
 - 🚫 <b>Safe Mode block</b> — see the Device Owner section below: thieves commonly reboot into Safe Mode to disable security apps; as Device Owner, PhoneGuard disables Safe Mode entirely at OS level
 </details>
@@ -131,12 +143,12 @@ Plain Device Admin cannot restrict Safe Mode; Android only allows <i>Device Owne
 adb shell dpm set-device-owner com.ediz.koruma/.AdminReceiver
 # then open PhoneGuard once and enable Device Admin
 ```
-When PhoneGuard runs as Device Owner, it automatically applies the safe-boot restriction in <code>onEnabled</code>. Note: device owner provisioning is easiest on a freshly reset device without accounts.
+When PhoneGuard runs as Device Owner, it applies the safe-boot restriction automatically. Note: device owner provisioning is easiest on a freshly reset device without accounts.
 </details>
 
 <details>
 <summary><b>What if the thief turns the phone off?</b></summary>
-Commands are processed when the phone next boots and unlocks. The SIM-change alert fires as soon as the new SIM registers.
+Commands are processed once the phone has been started and unlocked. The reboot and SIM-change alerts are sent before that.
 </details>
 
 <details>

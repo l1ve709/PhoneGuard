@@ -1,6 +1,7 @@
 package com.ediz.koruma;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.telephony.SubscriptionInfo;
@@ -21,6 +22,7 @@ final class SimMonitor {
         return c.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
     }
 
+    @SuppressLint("MissingPermission") // checked by permitted()
     private static List<SubscriptionInfo> active(Context c) {
         return permitted(c) ? c.getSystemService(SubscriptionManager.class).getActiveSubscriptionInfoList() : null;
     }

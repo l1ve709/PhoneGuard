@@ -84,12 +84,13 @@ jobs:
 
   smoke-test:
     needs: build
-    timeout-minutes: 30
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         api-level: [26, 31, 34]
+        part: [commands, reboot]
     steps:
       - uses: actions/checkout@v4
 
@@ -110,14 +111,15 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_2
+          enable-hw-keyboard: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
           disable-animations: true
-          script: python3 -u .github/scripts/smoke_test.py
+          script: python3 -u .github/scripts/smoke_test.py ${{ matrix.part }}
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: smoke-api${{ matrix.api-level }}
+          name: smoke-api${{ matrix.api-level }}-${{ matrix.part }}
           path: smoke/
 
   release:

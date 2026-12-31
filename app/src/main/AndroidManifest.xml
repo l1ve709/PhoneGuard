@@ -33,7 +33,7 @@
         android:theme="@style/Theme.Koruma">
 
         <!-- Must be declared before MainAlias: Android rejects the APK if the alias target is missing -->
-        <activity android:name=".MainActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".MainActivity" android:exported="false" android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <!-- The launcher icon is an alias so that it can be hidden and restored by SMS -->
         <activity-alias

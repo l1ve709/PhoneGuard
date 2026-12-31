@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""End-to-end test of the release APK on a running emulator: set-up, SMS commands, alarms, reboot, wipe."""
+"""End-to-end test of the release APK on a running emulator: set-up, then one part.
+
+commands: SMS commands and alarms. reboot: restart of protection, then a factory reset.
+"""
 import glob
 import os
 import re
@@ -53,14 +56,15 @@ def nodes():
 
 
 def find(view):
-    for _ in range(12):
+    for attempt in range(20):
         for n in nodes():
             if n.get("resource-id") == f"{PKG}:id/{view}":
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
                 if y2 - y1 > 20:
                     return n, (x1 + x2) // 2, (y1 + y2) // 2
-        shell(f"input swipe {W // 2} {H * 7 // 10} {W // 2} {H * 4 // 10} 400")
-        time.sleep(1)
+        # Look further down first, then all the way back up
+        a, b = (7, 4) if attempt < 7 else (3, 7)
+        shell(f"input swipe {W // 2} {H * a // 10} {W // 2} {H * b // 10} 300")
     raise AssertionError(f"view not found: {view}")
 
 
@@ -73,8 +77,6 @@ def tap(view):
 def fill(view, text):
     tap(view)
     shell(f"input text {text}")
-    shell("input keyevent 111")  # ESC closes the keyboard
-    time.sleep(1)
 
 
 def open_app():
@@ -148,6 +150,14 @@ def main():
     adb_png("2-set-up")
     home()
 
+    if sys.argv[1] == "commands":
+        commands()
+    else:
+        reboot_and_wipe(api)
+    print("ALL PASSED")
+
+
+def commands():
     step("ordinary messages and wrong PINs do nothing")
     for text in ("Hello, how are you?", f"{PIN} is your verification code", "111111 alarm"):
         sms(STRANGER, text)
@@ -197,7 +207,10 @@ def main():
     assert not siren(), "sender was not blocked"
 
     assert not crashes(), crashes()
+    save_log("logcat")
 
+
+def reboot_and_wipe(api):
     step("reboot")
     adb("reboot")
     time.sleep(15)
@@ -225,7 +238,6 @@ def main():
             print(line)
     assert "Wipe failed" not in text, "Android refused the wipe"
     assert re.search(r"rebootWipeUserData|MasterClear|wipe_data|wipe-data|Rebooting|RecoverySystem", text, re.I), "no sign of a wipe"
-    print("ALL PASSED")
 
 
 def adb_png(name):
