@@ -117,6 +117,11 @@ def siren():
     return bool(re.search(rf"NotificationRecord\([^\n]*pkg={PKG}[^\n]*id=1002", dump))
 
 
+def siren_screen():
+    dump = shell("dumpsys activity activities", check=False)
+    return bool(re.search(r"ActivityRecord\{[^\n]*\.AlarmActivity", dump))
+
+
 def guard():
     return "isForeground=true" in shell(f"dumpsys activity services {PKG}/.GuardService", check=False)
 
@@ -222,6 +227,17 @@ def commands():
     adb_png("3-siren")
     sms(OWNER, f"{PIN} stop")
     wait("siren off", lambda: not siren())
+    wait("siren screen closed", lambda: not siren_screen())
+
+    step("siren while the screen is off")
+    shell("input keyevent SLEEP")
+    time.sleep(3)
+    sms(OWNER, f"{PIN} alarm")
+    wait("siren screen shown over the lock screen", siren_screen)
+    sms(OWNER, f"{PIN} stop")
+    wait("siren off", lambda: not siren())
+    wait("siren screen closed", lambda: not siren_screen())
+    shell("input keyevent WAKEUP; wm dismiss-keyguard")
 
     step("photo and location while the app is in the background")
     home()
@@ -242,6 +258,7 @@ def commands():
     wait("siren after unplugging", siren)
     sms(OWNER, f"{PIN} stop")
     wait("siren off", lambda: not siren())
+    wait("siren screen closed", lambda: not siren_screen())
     shell("dumpsys battery reset")
 
     step("remote lock")

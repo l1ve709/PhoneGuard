@@ -13,6 +13,9 @@ final class Siren {
     private static MediaPlayer player;
     private static int oldVolume;
 
+    /** Closes the siren screen, wherever the siren was stopped from. */
+    static Runnable onStopped;
+
     private Siren() { }
 
     static boolean isOn() { return player != null; }
@@ -50,5 +53,6 @@ final class Siren {
             c.getSystemService(AudioManager.class).setStreamVolume(AudioManager.STREAM_ALARM, oldVolume, 0);
         } catch (SecurityException ignored) { }
         c.getSystemService(NotificationManager.class).cancel(Notify.ID_SIREN);
+        if (onStopped != null) onStopped.run();
     }
 }
