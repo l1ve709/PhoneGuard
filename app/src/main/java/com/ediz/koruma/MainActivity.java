@@ -1,32 +1,29 @@
 package com.ediz.koruma;
 
-import android.Manifest;
-import android.annotation.SuppressLint;
-import android.app.admin.DevicePolicyManager;
 import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.net.Uri;
-import android.os.Build;
+import android.database.Cursor;
 import android.os.Bundle;
-import android.os.PowerManager;
-import android.provider.Settings;
-import android.util.Log;
+import android.provider.ContactsContract;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.TypedValue;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends BaseActivity {
-    private static final int REQ_PERMS = 1;
-    private static final int REQ_BG_LOC = 2;
+    private static final int PICK_CONTACT = 1;
+    private static final int MAX_NUMBERS = 3;
+    /** Trusted numbers as shown; stored when Save is pressed, or at once after the first set-up. */
+    private final List<String> numbers = new ArrayList<>();
     private int missing;
 
     @Override
@@ -34,8 +31,25 @@ public class MainActivity extends BaseActivity {
         super.onCreate(s);
         setContentView(R.layout.activity_main);
 
-        ((EditText) findViewById(R.id.etTrusted)).setText(String.join(", ", Prefs.trusted(this)));
-        ((EditText) findViewById(R.id.etChat)).setText(Telegram.chat(this));
+        numbers.addAll(Prefs.trusted(this));
+        EditText number = findViewById(R.id.etTrusted);
+        number.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence t, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable t) { preview(t.toString()); }
+        });
+        findViewById(R.id.btnAddNumber).setOnClickListener(v -> addNumber());
+        findViewById(R.id.btnContact).setOnClickListener(v -> {
+            try {
+                startActivityForResult(new Intent(Intent.ACTION_PICK,
+                        ContactsContract.CommonDataKinds.Phone.CONTENT_URI), PICK_CONTACT);
+            } catch (ActivityNotFoundException e) {
+                toast(R.string.err_no_contacts);
+            }
+        });
+        findViewById(R.id.btnContinue).setOnClickListener(v -> startActivity(new Intent(this, SetupActivity.class)));
+        findViewById(R.id.btnConnections).setOnClickListener(v -> ifReady(
+                () -> startActivity(new Intent(this, ConnectionsActivity.class))));
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
 
         toggle(R.id.swReboot, Prefs.REBOOT_ALERT);
@@ -59,12 +73,6 @@ public class MainActivity extends BaseActivity {
             startActivity(new Intent(this, AlarmActivity.class));
         }));
 
-        findViewById(R.id.btnTgSave).setOnClickListener(v -> saveTelegram());
-        findViewById(R.id.btnTgOff).setOnClickListener(v -> {
-            Telegram.disable(this);
-            ((EditText) findViewById(R.id.etChat)).setText("");
-            refresh();
-        });
     }
 
     @Override
@@ -93,21 +101,82 @@ public class MainActivity extends BaseActivity {
         });
     }
 
-    private void save() {
-        EditText e1 = findViewById(R.id.etPin), e2 = findViewById(R.id.etPin2), et = findViewById(R.id.etTrusted);
-        String p1 = e1.getText().toString();
-        List<String> numbers = Prefs.splitNumbers(et.getText().toString());
-        boolean keepPin = p1.isEmpty() && Prefs.hasPin(this);
+    // --- trusted numbers -----------------------------------------------------------------------
 
-        if (!keepPin && (p1.length() < PinHasher.MIN_LENGTH || p1.length() > PinHasher.MAX_LENGTH)) {
-            toast(R.string.err_pin_short);
-            return;
+    private void preview(String raw) {
+        TextView v = findViewById(R.id.tvNumber);
+        String n = Numbers.normalize(this, raw);
+        boolean show = Numbers.plausible(n);
+        v.setVisibility(show ? View.VISIBLE : View.GONE);
+        if (show) v.setText(n.startsWith("+") ? Numbers.pretty(n) : getString(R.string.number_unknown));
+    }
+
+    /** Takes over the number from the input field. Returns false if there is something wrong with it. */
+    private boolean addNumber() {
+        EditText et = findViewById(R.id.etTrusted);
+        String raw = et.getText().toString().trim();
+        if (raw.isEmpty()) return true;
+        String n = Numbers.normalize(this, raw);
+        if (!Numbers.plausible(n)) { toast(R.string.err_trusted_missing); return false; }
+        if (!numbers.contains(n)) {
+            if (numbers.size() >= MAX_NUMBERS) { toast(R.string.err_trusted_missing); return false; }
+            numbers.add(n);
+        }
+        et.setText("");
+        storeNumbers();
+        return true;
+    }
+
+    private void storeNumbers() {
+        if (Prefs.hasPin(this) && !numbers.isEmpty()) Prefs.setTrusted(this, numbers);
+        refresh();
+    }
+
+    private void showNumbers() {
+        LinearLayout box = findViewById(R.id.numbers);
+        box.removeAllViews();
+        for (String n : numbers) {
+            TextView v = row(Numbers.pretty(n) + "   ✕");
+            v.setContentDescription(getString(R.string.number_remove, n));
+            v.setOnClickListener(x -> new MaterialAlertDialogBuilder(this)
+                    .setMessage(getString(R.string.number_remove, n))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        if (numbers.size() == 1 && Prefs.hasPin(this)) { toast(R.string.number_last); return; }
+                        numbers.remove(n);
+                        storeNumbers();
+                    }).show());
+            box.addView(v);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PICK_CONTACT || res != RESULT_OK || data == null || data.getData() == null) return;
+        try (Cursor c = getContentResolver().query(data.getData(),
+                new String[]{ContactsContract.CommonDataKinds.Phone.NUMBER}, null, null, null)) {
+            if (c != null && c.moveToFirst()) ((EditText) findViewById(R.id.etTrusted)).setText(c.getString(0));
+        }
+    }
+
+    private void save() {
+        EditText e1 = findViewById(R.id.etPin), e2 = findViewById(R.id.etPin2);
+        String p1 = e1.getText().toString();
+        boolean first = !Prefs.hasPin(this);
+
+        if (first || !p1.isEmpty()) {
+            if (p1.length() < PinHasher.MIN_LENGTH || p1.length() > PinHasher.MAX_LENGTH) {
+                toast(R.string.err_pin_short);
+                return;
+            }
+            if (PinHasher.isWeak(p1)) { toast(R.string.err_pin_weak); return; }
         }
         if (!p1.equals(e2.getText().toString())) { toast(R.string.err_pin_mismatch); return; }
-        if (numbers.isEmpty() || numbers.size() > 3) { toast(R.string.err_trusted_missing); return; }
-        for (String n : numbers) if (!n.matches("\\+?\\d{5,15}")) { toast(R.string.err_trusted_missing); return; }
+        if (!addNumber()) return;
+        if (numbers.isEmpty()) { toast(R.string.err_trusted_missing); return; }
 
-        if (!keepPin) Prefs.setPin(this, p1);
+        if (!p1.isEmpty()) Prefs.setPin(this, p1);
         Session.unlock();
         Prefs.setTrusted(this, numbers);
         SimMonitor.trustCurrent(this);
@@ -116,52 +185,10 @@ public class MainActivity extends BaseActivity {
         toast(R.string.msg_saved);
         GuardService.run(this, GuardService.REFRESH, null);
         refresh();
-    }
-
-    private void saveTelegram() {
-        String token = ((EditText) findViewById(R.id.etToken)).getText().toString().trim();
-        String chat = ((EditText) findViewById(R.id.etChat)).getText().toString().trim();
-        if (!Telegram.validToken(token) || !Telegram.validChat(chat)) { toast(R.string.tg_bad); return; }
-        Context app = getApplicationContext();
-        Telegram.IO.execute(() -> {
-            boolean ok = false;
-            try {
-                Telegram.configure(app, token, chat);
-                Telegram.send(app, getString(R.string.test_msg), null);
-                ok = true;
-            } catch (Exception e) {
-                Log.w("PhoneGuard", "Telegram test failed: " + e.getClass().getSimpleName());
-                Telegram.disable(app);
-            }
-            boolean success = ok;
-            runOnUiThread(() -> {
-                toast(success ? R.string.tg_ok : R.string.tg_fail);
-                if (success) ((EditText) findViewById(R.id.etToken)).setText("");
-                refresh();
-            });
-        });
+        if (first && SetupStep.missing(this) > 0) startActivity(new Intent(this, SetupActivity.class));
     }
 
     // --- status and set-up steps ---------------------------------------------------------------
-
-    private boolean granted(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
-
-    private List<String> missingPermissions() {
-        List<String> all = new ArrayList<>();
-        all.add(Manifest.permission.RECEIVE_SMS);
-        all.add(Manifest.permission.SEND_SMS);
-        all.add(Manifest.permission.ACCESS_FINE_LOCATION);
-        all.add(Manifest.permission.ACCESS_COARSE_LOCATION);
-        all.add(Manifest.permission.READ_PHONE_STATE);
-        all.add(Manifest.permission.CAMERA);
-        if (Build.VERSION.SDK_INT >= 33) all.add(Manifest.permission.POST_NOTIFICATIONS);
-        all.removeIf(this::granted);
-        return all;
-    }
-
-    private boolean batteryExempt() {
-        return getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
-    }
 
     private void refresh() {
         ((MaterialSwitch) findViewById(R.id.swReboot)).setChecked(Prefs.on(this, Prefs.REBOOT_ALERT));
@@ -170,67 +197,44 @@ public class MainActivity extends BaseActivity {
         ((MaterialSwitch) findViewById(R.id.swTrusted)).setChecked(Prefs.on(this, Prefs.TRUSTED_ONLY));
         ((MaterialSwitch) findViewById(R.id.swCharger)).setChecked(Prefs.on(this, Prefs.ARM_CHARGER));
         ((MaterialSwitch) findViewById(R.id.swMotion)).setChecked(Prefs.on(this, Prefs.ARM_MOTION));
-        ((TextView) findViewById(R.id.tvTelegram)).setText(Telegram.enabled(this) ? R.string.tg_on : R.string.tg_hint);
+        StringBuilder chats = new StringBuilder();
+        for (Chat chat : Chat.ALL) {
+            String state = !chat.enabled(this) ? "—" : chat.error(this).isEmpty() ? "✅" : "⚠️";
+            chats.append(chats.length() == 0 ? "" : "    ").append(chat.name).append(" ").append(state);
+        }
+        ((TextView) findViewById(R.id.tvChats)).setText(chats);
+        showNumbers();
 
         ((LinearLayout) findViewById(R.id.checks)).removeAllViews();
         missing = 0;
         check(R.string.chk_setup, Prefs.hasPin(this) && !Prefs.trusted(this).isEmpty(),
                 () -> findViewById(R.id.etPin).requestFocus());
-        check(R.string.chk_perms, missingPermissions().isEmpty(), this::requestPerms);
-        if (Build.VERSION.SDK_INT >= 29) {
-            check(R.string.chk_bg, granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION), this::requestBackground);
+        for (SetupStep step : SetupStep.all()) {
+            check(step.title, step.done(this), () -> startActivity(
+                    new Intent(this, SetupActivity.class).putExtra(SetupActivity.STEP, step.name())));
         }
-        check(R.string.chk_admin, AdminReceiver.isActive(this), this::requestAdmin);
-        check(R.string.chk_battery, batteryExempt(), this::requestBattery);
-        TextView state = findViewById(R.id.tvState);
-        state.setText(missing == 0 ? getString(R.string.state_ok) : getString(R.string.state_todo, missing));
+        ((TextView) findViewById(R.id.tvState)).setText(
+                missing == 0 ? getString(R.string.state_ok) : getString(R.string.state_todo, missing));
+        findViewById(R.id.btnContinue).setVisibility(
+                Prefs.hasPin(this) && SetupStep.missing(this) > 0 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.tvSamsung).setVisibility(SetupActivity.isSamsung() ? View.VISIBLE : View.GONE);
     }
 
-    private void check(int label, boolean ok, Runnable fix) {
+    private TextView row(String text) {
         TextView v = new TextView(this);
-        v.setText((ok ? "✅  " : "❌  ") + getString(label));
+        v.setText(text);
         v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         int pad = Math.round(12 * getResources().getDisplayMetrics().density);
         v.setPadding(0, pad, 0, pad);
+        return v;
+    }
+
+    private void check(int label, boolean ok, Runnable fix) {
+        TextView v = row((ok ? "✅  " : "❌  ") + getString(label));
         if (!ok) {
             missing++;
             v.setOnClickListener(x -> fix.run());
         }
         ((LinearLayout) findViewById(R.id.checks)).addView(v);
-    }
-
-    private void requestPerms() { requestPermissions(missingPermissions().toArray(new String[0]), REQ_PERMS); }
-
-    private void requestBackground() {
-        // Android only accepts this request after the normal location permission, and on its own
-        if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) { requestPerms(); return; }
-        if (Build.VERSION.SDK_INT >= 29) {
-            requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_BG_LOC);
-        }
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
-        super.onRequestPermissionsResult(code, perms, results);
-        for (int r : results) {
-            if (r != PackageManager.PERMISSION_GRANTED) { toast(R.string.msg_perms_denied); break; }
-        }
-        refresh();
-    }
-
-    private void requestAdmin() {
-        startActivity(new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, new ComponentName(this, AdminReceiver.class))
-                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_explanation)));
-    }
-
-    @SuppressLint("BatteryLife")
-    private void requestBattery() {
-        try {
-            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    Uri.parse("package:" + getPackageName())));
-        } catch (ActivityNotFoundException e) {
-            toast(R.string.msg_battery_manual);
-        }
     }
 }

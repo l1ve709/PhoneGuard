@@ -74,8 +74,11 @@ def tap(view):
     time.sleep(1)
 
 
-def fill(view, text):
+def fill(view, text, clear=0):
     tap(view)
+    if clear:
+        shell("input keyevent 123")  # end of the text
+        shell("input keyevent " + " ".join(["67"] * clear))
     shell(f"input text {text}")
 
 
@@ -138,6 +141,9 @@ def main():
     adb_png("1-first-start")
     find("etPin")
 
+    if not upgrade:
+        wizard()
+
     step("grant permissions and set up")
     print(adb("install", "-r", "-g", old if upgrade else new, timeout=180))
     print(shell(f"dpm set-active-admin {PKG}/.AdminReceiver"))
@@ -163,6 +169,33 @@ def main():
     else:
         reboot_and_wipe(api)
     print("ALL PASSED")
+
+
+def wizard():
+    step("set-up wizard asks for permissions one by one")
+    fill("etPin", "123456")
+    fill("etPin2", "123456")
+    fill("etTrusted", "2025550123")
+    tap("btnSave")
+    assert not guard(), "a weak PIN was accepted"
+    fill("etPin", PIN, clear=6)
+    fill("etPin2", PIN, clear=6)
+    tap("btnAddNumber")
+    texts = [n.get("text") or "" for n in nodes()]
+    assert any("+12025550123" in t for t in texts), f"country code not added: {texts}"
+    tap("btnSave")
+    time.sleep(2)
+    first = find("tvStepTitle")[0].get("text")
+    adb_png("1b-wizard")
+    tap("btnStep")
+    time.sleep(2)
+    allow = [n for n in nodes() if (n.get("resource-id") or "").endswith("permission_allow_button")]
+    assert allow, "no system permission dialog"
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", allow[0].get("bounds")))
+    shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+    wait("wizard moved on", lambda: find("tvStepTitle")[0].get("text") != first)
+    tap("btnSkip")
+    home()
 
 
 def commands():

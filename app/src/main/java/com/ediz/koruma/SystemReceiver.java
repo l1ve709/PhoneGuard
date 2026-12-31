@@ -11,6 +11,9 @@ public class SystemReceiver extends BroadcastReceiver {
         Prefs.migrate(c);
         if (!Prefs.hasPin(c)) return;
         switch (String.valueOf(i.getAction())) {
+            case GuardService.CHAT_TICK:
+                GuardService.run(c, GuardService.CHAT_TICK, null);
+                break;
             case GuardService.TRACK_TICK:
                 GuardService.run(c, GuardService.TRACK_TICK, null);
                 break;

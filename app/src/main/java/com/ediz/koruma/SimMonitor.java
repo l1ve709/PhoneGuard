@@ -27,6 +27,11 @@ final class SimMonitor {
         return permitted(c) ? c.getSystemService(SubscriptionManager.class).getActiveSubscriptionInfoList() : null;
     }
 
+    static boolean present(Context c) {
+        List<SubscriptionInfo> l = active(c);
+        return l != null && !l.isEmpty();
+    }
+
     /** Accepts the SIM cards that are inserted now as belonging to the owner. */
     static void trustCurrent(Context c) {
         Set<String> ids = new HashSet<>();

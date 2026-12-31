@@ -30,6 +30,7 @@ import android.util.Log;
 
 import java.text.DateFormat;
 import java.util.Date;
+import java.util.List;
 
 /**
  * The one long-running service behind all protection features. Android delivers shutdown, SIM, charger
@@ -48,10 +49,13 @@ public class GuardService extends Service implements SensorEventListener {
     static final String TRACK = "track";
     static final String UNTRACK = "untrack";
     static final String TRACK_TICK = "track_tick";
+    static final String CHAT_TICK = "chat_tick";
 
     static final int TRACK_UPDATES = 12;
     private static final long SIREN_MAX_MS = 30 * 60 * 1000;
     private static final long LOCATE_MS = 25000;
+    private static final long CHAT_AWAKE_MS = 30 * 1000;
+    private static final long CHAT_ASLEEP_MS = 10 * 60 * 1000;
 
     private static final String TAG = "PhoneGuard";
     private static GuardService instance;
@@ -63,6 +67,10 @@ public class GuardService extends Service implements SensorEventListener {
     private MotionDetector motion;
     private PowerManager.WakeLock motionLock;
     private boolean cameraReady;
+    private boolean polling;
+    private boolean simSeen;
+    private final Runnable chatPoll = this::pollChats;
+    private final Runnable simRemoved = () -> Alerts.record(this, getString(R.string.alert_fmt, getString(R.string.evt_sim_removed)), null);
 
     static boolean isRunning() { return instance != null; }
 
@@ -101,7 +109,7 @@ public class GuardService extends Service implements SensorEventListener {
         registerReceiver(events, f);
 
         getSystemService(ConnectivityManager.class).registerDefaultNetworkCallback(network);
-        Telegram.IO.execute(() -> EventLog.purge(this));
+        Chat.IO.execute(() -> EventLog.purge(this));
     }
 
     @Override
@@ -156,6 +164,7 @@ public class GuardService extends Service implements SensorEventListener {
             case TRACK: startTracking(arg); break;
             case UNTRACK: Prefs.setInt(this, "track_left", 0); scheduleTrack(); break;
             case TRACK_TICK: trackTick(); break;
+            case CHAT_TICK: pollChats(); break;
             default: refresh(); break;
         }
     }
@@ -166,6 +175,7 @@ public class GuardService extends Service implements SensorEventListener {
         checkSim();
         updateMotion();
         scheduleTrack();
+        pollChats();
         blockSafeMode();
         if (!Prefs.on(this, Prefs.ARM_CHARGER)) main.removeCallbacks(chargerAlarm);
     }
@@ -193,7 +203,7 @@ public class GuardService extends Service implements SensorEventListener {
                     main.removeCallbacks(chargerAlarm);
                     break;
                 case Intent.ACTION_USER_UNLOCKED:
-                    Telegram.IO.execute(() -> Telegram.flush(GuardService.this));
+                    Chat.IO.execute(() -> Chat.flushAll(GuardService.this));
                     break;
                 default:
                     break;
@@ -202,7 +212,7 @@ public class GuardService extends Service implements SensorEventListener {
     };
 
     private final ConnectivityManager.NetworkCallback network = new ConnectivityManager.NetworkCallback() {
-        @Override public void onAvailable(Network n) { Telegram.IO.execute(() -> Telegram.flush(GuardService.this)); }
+        @Override public void onAvailable(Network n) { Chat.IO.execute(() -> Chat.flushAll(GuardService.this)); }
     };
 
     private void listenForSims() {
@@ -216,6 +226,10 @@ public class GuardService extends Service implements SensorEventListener {
     private void checkSim() {
         String carrier = SimMonitor.findNew(this);
         if (carrier != null) locateAlert(getString(R.string.evt_sim, carrier));
+        // Without a SIM card no SMS can be sent, but the chats may still be reachable over Wi-Fi
+        main.removeCallbacks(simRemoved);
+        if (SimMonitor.present(this)) simSeen = true;
+        else if (simSeen) { simSeen = false; main.postDelayed(simRemoved, 10000); }
     }
 
     private void blockSafeMode() {
@@ -223,6 +237,43 @@ public class GuardService extends Service implements SensorEventListener {
         if (dpm.isDeviceOwnerApp(getPackageName())) {
             dpm.addUserRestriction(new ComponentName(this, AdminReceiver.class), UserManager.DISALLOW_SAFE_BOOT);
         }
+    }
+
+    // --- chat commands -------------------------------------------------------------------------
+
+    /** Asks the bots for new commands: often while the phone is awake, every ten minutes while it sleeps. */
+    private void pollChats() {
+        main.removeCallbacks(chatPoll);
+        AlarmManager am = getSystemService(AlarmManager.class);
+        PendingIntent pi = PendingIntent.getBroadcast(this, 2, new Intent(this, SystemReceiver.class).setAction(CHAT_TICK),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.cancel(pi);
+        if (!Chat.anyEnabled(this) || !Prefs.on(this, Prefs.CHAT_COMMANDS)) return;
+        main.postDelayed(chatPoll, CHAT_AWAKE_MS);
+        am.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + CHAT_ASLEEP_MS, pi);
+        if (polling) return;
+        polling = true;
+        PowerManager.WakeLock w = getSystemService(PowerManager.class)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "phoneguard:chat");
+        w.acquire(60000);
+        Chat.IO.execute(() -> {
+            for (Chat chat : Chat.ALL) {
+                if (!chat.enabled(this)) continue;
+                try {
+                    List<String> texts = chat.poll(this);
+                    chat.worked(this);
+                    for (String text : texts) {
+                        main.post(() -> Commands.fromChat(getApplicationContext(), chat, text));
+                    }
+                } catch (Exception e) {
+                    chat.failed(this, e);
+                }
+            }
+            main.post(() -> {
+                polling = false;
+                if (w.isHeld()) w.release();
+            });
+        });
     }
 
     // --- location ------------------------------------------------------------------------------
@@ -244,7 +295,8 @@ public class GuardService extends Service implements SensorEventListener {
     private void locateReply(String to) {
         withLocation(link -> {
             String text = getString(R.string.sms_locate_cmd, link, now());
-            SmsSender.send(this, to, text);
+            // Chats get every recorded event anyway
+            if (!Commands.isChat(to)) SmsSender.send(this, to, text);
             Alerts.record(this, text, null);
         });
     }
@@ -317,13 +369,13 @@ public class GuardService extends Service implements SensorEventListener {
             byte[] jpeg = null;
             try {
                 jpeg = PhotoCapture.front();
-                text = getString(Telegram.enabled(this) ? R.string.photo_saved_tg : R.string.photo_saved);
+                text = getString(Chat.anyEnabled(this) ? R.string.photo_saved_chat : R.string.photo_saved);
             } catch (Exception e) {
                 Log.w(TAG, "Photo failed", e);
                 text = getString(cameraReady ? R.string.photo_failed : R.string.photo_not_ready);
             }
             Alerts.record(this, text, jpeg);
-            if (replyTo != null) SmsSender.send(this, replyTo, text);
+            if (replyTo != null && !Commands.isChat(replyTo)) SmsSender.send(this, replyTo, text);
         }).start();
     }
 

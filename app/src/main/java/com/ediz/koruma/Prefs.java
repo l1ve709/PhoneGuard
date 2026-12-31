@@ -59,11 +59,13 @@ public class Prefs {
     public static final String LOW_BATTERY = "low_battery";
     public static final String UNLOCK_WATCH = "unlock_watch";
     public static final String TRUSTED_ONLY = "trusted_only";
+    public static final String CHAT_COMMANDS = "chat_commands";
     public static final String ARM_CHARGER = "arm_charger";
     public static final String ARM_MOTION = "arm_motion";
 
     public static boolean on(Context c, String key) {
-        boolean def = REBOOT_ALERT.equals(key) || LOW_BATTERY.equals(key) || UNLOCK_WATCH.equals(key);
+        boolean def = REBOOT_ALERT.equals(key) || LOW_BATTERY.equals(key) || UNLOCK_WATCH.equals(key)
+                || CHAT_COMMANDS.equals(key);
         return sp(c).getBoolean(key, def);
     }
     public static void set(Context c, String key, boolean v) { sp(c).edit().putBoolean(key, v).apply(); }

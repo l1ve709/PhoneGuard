@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <TextView android:id="@+id/tvStepNo" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" />
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/progress" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
+        <TextView android:id="@+id/tvStepTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="32dp" android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
+        <TextView android:id="@+id/tvStepWhy" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:lineSpacingExtra="4dp" android:textSize="16sp" />
+        <Button android:id="@+id/btnStep" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="32dp" android:text="@string/st_allow" />
+        <Button android:id="@+id/btnSkip" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/st_skip" />
+        <TextView android:id="@+id/tvRefused" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:lineSpacingExtra="4dp" android:text="@string/st_refused" android:textSize="14sp" android:visibility="gone" />
+        <Button android:id="@+id/btnAppInfo" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/st_app_info" android:visibility="gone" />
+    </LinearLayout>
+</ScrollView>

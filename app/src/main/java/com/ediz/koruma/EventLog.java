@@ -14,7 +14,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Encrypted incident history: one small file per event, plus one per photo. */
 final class EventLog {
@@ -27,7 +29,8 @@ final class EventLog {
         long id;
         String text;
         boolean photo;
-        boolean delivered;
+        /** Ids of the chats that have it. */
+        final Set<String> delivered = new HashSet<>();
     }
 
     private EventLog() { }
@@ -76,7 +79,7 @@ final class EventLog {
     }
 
     private static void save(Context c, Event e) throws Exception {
-        String json = new JSONObject().put("x", e.text).put("p", e.photo).put("d", e.delivered).toString();
+        String json = new JSONObject().put("x", e.text).put("p", e.photo).put("to", new JSONArray(e.delivered)).toString();
         write(file(c, e.id), Crypto.encrypt(json.getBytes(StandardCharsets.UTF_8)));
     }
 
@@ -103,7 +106,9 @@ final class EventLog {
                 e.id = Long.parseLong(f.getName().replace(".ev", ""));
                 e.text = j.getString("x");
                 e.photo = j.getBoolean("p");
-                e.delivered = j.getBoolean("d");
+                JSONArray to = j.optJSONArray("to");
+                for (int i = 0; to != null && i < to.length(); i++) e.delivered.add(to.getString(i));
+                if (j.optBoolean("d")) e.delivered.add("tg"); // written by the first 2.0 test build
                 out.add(e);
             } catch (Exception ex) {
                 Log.w(TAG, "Unreadable event " + f.getName(), ex);
@@ -122,9 +127,9 @@ final class EventLog {
         }
     }
 
-    static synchronized void markDelivered(Context c, Event e) {
+    static synchronized void markDelivered(Context c, Event e, String chat) {
         if (!file(c, e.id).exists()) return; // deleted meanwhile
-        e.delivered = true;
+        e.delivered.add(chat);
         try { save(c, e); } catch (Exception ex) { Log.w(TAG, "Could not update event", ex); }
     }
 

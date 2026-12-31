@@ -29,6 +29,21 @@ public final class PinHasher {
         return MessageDigest.isEqual(actual, unhex(p[2]));
     }
 
+    /** Repeated digits, simple sequences and repeated pairs or triples are the first guesses anyone makes. */
+    public static boolean isWeak(String pin) {
+        for (int step = -1; step <= 1; step++) {
+            boolean all = true;
+            for (int i = 1; i < pin.length() && all; i++) all = (pin.charAt(i) - pin.charAt(i - 1) - step + 10) % 10 == 0;
+            if (all) return true;
+        }
+        for (int n = 2; n <= 3; n++) {
+            boolean all = true;
+            for (int i = n; i < pin.length() && all; i++) all = pin.charAt(i) == pin.charAt(i - n);
+            if (all) return true;
+        }
+        return false;
+    }
+
     private static byte[] derive(String pin, byte[] salt, int iterations) {
         try {
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")

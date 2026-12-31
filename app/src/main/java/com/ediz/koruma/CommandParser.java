@@ -27,6 +27,8 @@ public final class CommandParser {
     private static final Pattern FORMAT = Pattern.compile(
             "(\\d{" + PinHasher.MIN_LENGTH + "," + PinHasher.MAX_LENGTH + "})\\s*([a-z]+)(?:\\s+(.*))?", Pattern.DOTALL);
 
+    private static final Pattern CHAT_FORMAT = Pattern.compile("[/!]?([a-z]+)(?:\\s+(.*))?", Pattern.DOTALL);
+
     private static final Map<String, Action> KEYWORDS = new HashMap<>();
 
     private static void add(Action a, String... words) {
@@ -59,6 +61,19 @@ public final class CommandParser {
         String arg = m.group(3) == null ? "" : m.group(3).trim();
         return new Command(m.group(1), a == null ? Action.UNKNOWN : a, arg);
     }
+
+    /** Like parse(), but the PIN is optional and a leading slash is ignored. */
+    public static Command parseChat(String body) {
+        Command c = parse(body);
+        if (c != null) return c.action == Action.UNKNOWN ? null : c;
+        if (body == null) return null;
+        Matcher m = CHAT_FORMAT.matcher(normalize(body));
+        Action a = m.matches() ? KEYWORDS.get(m.group(1)) : null;
+        return a == null ? null : new Command("", a, m.group(2) == null ? "" : m.group(2).trim());
+    }
+
+    /** Someone holding the phone may have the owner's chat open, and must not be able to do these. */
+    public static boolean needsPin(Action a) { return a == Action.STOP || a == Action.WIPE || a == Action.HIDE; }
 
     /** Lower-cases and strips accents, so that "KİLİT" and "aç" are understood too. */
     private static String normalize(String s) {

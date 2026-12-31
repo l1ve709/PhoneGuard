@@ -55,6 +55,34 @@ public class CoreTest {
         assertFalse(PinHasher.matches("482913", null));
     }
 
+    @Test public void chatCommandsNeedNoPinUnlessRisky() {
+        assertEquals(Action.LOCATE, CommandParser.parseChat("Locate").action);
+        assertEquals("", CommandParser.parseChat("/photo").pin);
+        assertEquals("30", CommandParser.parseChat("takip 30").arg);
+        assertEquals("482913", CommandParser.parseChat("482913 wipe").pin);
+        assertNull(CommandParser.parseChat("hello there"));
+        assertNull(CommandParser.parseChat("482913 hello"));
+        assertNull(CommandParser.parseChat(""));
+        for (Action a : new Action[]{Action.STOP, Action.HIDE, Action.WIPE}) assertTrue(CommandParser.needsPin(a));
+        assertFalse(CommandParser.needsPin(Action.LOCATE));
+    }
+
+    @Test public void refusesWeakPins() {
+        for (String p : new String[]{"000000", "123456", "987654", "890123", "121212", "123123"}) {
+            assertTrue(p, PinHasher.isWeak(p));
+        }
+        for (String p : new String[]{"482913", "112233", "19283746"}) assertFalse(p, PinHasher.isWeak(p));
+    }
+
+    @Test public void knowsCountries() {
+        assertEquals("TR", Countries.of("+905321234567"));
+        assertEquals("EG", Countries.of("+201001234567"));
+        assertEquals("AE", Countries.of("+971501234567"));
+        assertNull(Countries.of("+12025550123")); // shared by several countries
+        assertNull(Countries.of("05321234567"));
+        assertEquals("\uD83C\uDDF9\uD83C\uDDF7", Countries.flag("TR"));
+    }
+
     @Test public void limitsAttempts() {
         AttemptLimiter l = new AttemptLimiter(3, 1000);
         assertEquals(1, l.fail("a", 0));

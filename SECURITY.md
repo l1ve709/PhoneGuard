@@ -17,9 +17,10 @@ Open a private [security advisory](https://github.com/l1ve709/PhoneGuard/securit
 ## How data is protected
 
 - The PIN is stored only as a salted PBKDF2 hash.
-- Incidents, photos and the Telegram token are encrypted with AES-256-GCM; the key is kept in the Android Keystore. Reports made after a reboot, before the first unlock, are kept unencrypted in the app's private storage until the key becomes available.
+- Incidents, photos and the bot tokens are encrypted with AES-256-GCM; the key is kept in the Android Keystore. Reports made after a reboot, before the first unlock, are kept unencrypted in the app's private storage until the key becomes available.
 - Trusted numbers and settings are kept in the app's private storage.
 - Five wrong PINs by SMS block a sender for 15 minutes. Three wrong PINs in the app pause input for a minute.
+- Discord and Telegram commands are accepted only from the configured user ID. Anyone who can use that account can locate the phone or start the siren; stopping the siren, hiding the app and wiping also need the PIN.
 - SMS commands carry the PIN in plain text, and sender numbers can be forged. There is no protection against someone who can read a command SMS and send it again.
 
 ## Responsible use

@@ -18,7 +18,7 @@ android {
         // Android 14 refuses a remote factory reset by a device admin that targets 34 or later
         //noinspection ExpiredTargetSdkVersion
         targetSdk 33
-        versionCode 5
+        versionCode 6
         versionName "2.0.0"
     }
 

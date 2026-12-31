@@ -30,19 +30,25 @@ SMS komutları **her dilde çalışır**: hem İngilizce (`locate`, `alarm`, `st
 | 🔋 Pil, kapanma ve yeniden başlatma uyarıları | Son veya güncel konumla |
 | 🔒 Uzaktan kilit ve silme | Cihaz yöneticisi yetkisiyle |
 | 🗂 Olay geçmişi | Telefonda 30 gün şifreli saklanır, CSV olarak aktarılır |
-| ✈️ Telegram (isteğe bağlı) | Uyarı ve fotoğraflar kendi botunuza gönderilir |
-| 👥 Güvenilir numaralar | En fazla üç numara |
+| 💬 Discord ve Telegram (isteğe bağlı) | Kendi botunuzla uyarı ve fotoğraf alın, komut gönderin |
+| 👥 Güvenilir numaralar | En fazla üç numara, ülke kodu otomatik eklenir |
 
 ## 📲 Kurulum
 
 1. [Releases](https://github.com/l1ve709/PhoneGuard/releases) sayfasından son APK'yı indirip açın
 2. "Bilinmeyen uygulamaları yükle" iznini verin
 3. **PIN** (6–12 hane) ve en az bir **güvenilir numara** kaydedin
-4. Koruma tamamen kurulana kadar ❌ işaretli satırlara dokunun
+4. Kurulum sihirbazı izinleri tek tek açıklayarak ister. ❌ işaretli satırlardan daha sonra devam edebilirsiniz
 5. **Deneme uyarısı gönder** ve **Deneme fotoğrafı çek** ile kontrol edin
 6. Samsung'da uygulamayı *Asla uykuya geçmeyen uygulamalar* listesine ekleyin
 
 Android 13+ bir ayarın *kısıtlı* olduğunu söylerse PhoneGuard'ın sistemdeki *Uygulama bilgileri* sayfasında ⋮ → *Kısıtlanmış ayarlara izin ver*'i seçin.
+
+**Google Play Protect kurulumu engellerse:** PhoneGuard, SMS komutları için SMS alma izni ister ve Google bu izni riskli sayar. Bu durumda telefonda *USB hata ayıklama*'yı açıp bilgisayardan `adb install PhoneGuard-vX.Y.Z.apk` ile kurabilirsiniz. Ardından USB hata ayıklamayı kapatın. Yalnızca bu deponun Releases sayfasındaki APK'yı kullanın.
+
+## 💬 Discord ve Telegram
+
+Uygulamadaki *Bağlantılar* ekranından kendi botunuzu bağlayın. Bota özel mesajla PIN'siz komut yazabilirsiniz (`konum`, `foto`, `alarm`). `durdur`, `gizle` ve `sil` için başına PIN yazmanız gerekir. Telefon uykudayken komutun ulaşması on dakika veya daha uzun sürebilir. Yalnızca PhoneGuard için yeni bir bot oluşturun.
 
 ## 📱 SMS Komutları
 
@@ -107,7 +113,9 @@ app/src/main/java/com/ediz/koruma/
 ├── MainActivity.java       → kurulum, durum ve ayarlar
 ├── EventsActivity.java     → olay geçmişi
 ├── EventLog.java, Crypto.java → şifreli kayıt
-├── Telegram.java           → isteğe bağlı Telegram gönderimi
+├── Chat.java, Discord.java, Telegram.java → isteğe bağlı bot bağlantıları
+├── Commands.java           → SMS ve bot komutlarını yürütür
+├── SetupActivity.java      → izin sihirbazı
 ├── PhotoCapture.java, Siren.java, SimMonitor.java, LocationHelper.java
 └── PinHasher.java, AttemptLimiter.java, MotionDetector.java → birim testli çekirdek
 ```

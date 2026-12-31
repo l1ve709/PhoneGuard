@@ -40,7 +40,7 @@ public class EventsActivity extends BaseActivity {
         findViewById(R.id.btnClear).setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.ev_clear_confirm)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.ev_clear, (d, w) -> Telegram.IO.execute(() -> {
+                .setPositiveButton(R.string.ev_clear, (d, w) -> Chat.IO.execute(() -> {
                     EventLog.clear(getApplicationContext());
                     runOnUiThread(this::load);
                 })).show());
@@ -53,7 +53,7 @@ public class EventsActivity extends BaseActivity {
     }
 
     private void load() {
-        Telegram.IO.execute(() -> {
+        Chat.IO.execute(() -> {
             List<EventLog.Event> l = EventLog.all(getApplicationContext());
             runOnUiThread(() -> show(l));
         });
@@ -72,7 +72,7 @@ public class EventsActivity extends BaseActivity {
         MaterialAlertDialogBuilder d = new MaterialAlertDialogBuilder(this)
                 .setMessage(e.text).setPositiveButton(android.R.string.ok, null);
         if (!e.photo) { d.show(); return; }
-        Telegram.IO.execute(() -> {
+        Chat.IO.execute(() -> {
             byte[] jpeg = EventLog.photo(getApplicationContext(), e.id);
             Bitmap b = jpeg == null ? null : BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length);
             runOnUiThread(() -> {
@@ -90,7 +90,7 @@ public class EventsActivity extends BaseActivity {
         super.onActivityResult(req, res, data);
         if (req != EXPORT || res != RESULT_OK || data == null || data.getData() == null) return;
         Uri to = data.getData();
-        Telegram.IO.execute(() -> {
+        Chat.IO.execute(() -> {
             boolean ok = false;
             try (OutputStream o = getContentResolver().openOutputStream(to)) {
                 StringBuilder csv = new StringBuilder("time,event\r\n");

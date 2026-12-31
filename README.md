@@ -26,7 +26,7 @@
 
 ## 📖 What is PhoneGuard?
 
-PhoneGuard helps you find and protect a lost or stolen phone. You control it with SMS commands from any other phone, and it alerts you by itself when something suspicious happens. There is **no PhoneGuard server and no account**. Everything except the optional Telegram delivery works without internet.
+PhoneGuard helps you find and protect a lost or stolen phone. You control it with SMS commands from any other phone, and it alerts you by itself when something suspicious happens. There is **no PhoneGuard server and no account**. Everything except the optional Discord and Telegram connections works without internet.
 
 | | |
 |---|---|
@@ -38,8 +38,8 @@ PhoneGuard helps you find and protect a lost or stolen phone. You control it wit
 | 🔋 | **Low battery, shutdown and reboot alerts** — with the last or current location |
 | 🔒 | **Remote lock and wipe** — through Device Admin |
 | 🗂 | **Incident history** — encrypted on the phone for 30 days, CSV export |
-| ✈️ | **Telegram (optional)** — alerts and photos through your own bot, resent when the connection returns |
-| 👥 | **Up to three trusted numbers** |
+| 💬 | **Discord and Telegram (optional)** — alerts, photos *and commands* through your own bot; alerts are resent when the connection returns |
+| 👥 | **Up to three trusted numbers** — the country code is added automatically |
 
 ## ⌨️ SMS Commands
 
@@ -62,16 +62,36 @@ Prefix every command with your PIN. If your PIN is `482913`:
 
 > Turkish keywords also work in every language build: `konum`, `takip`, `takipdur`, `alarm`, `durdur`, `kilit`, `sil`, `foto`, `bilgi`, `gizle`, `ac`, `ses` — so commands never break, no matter what language the phone uses.
 
+## 💬 Discord and Telegram
+
+Both are optional and use **your own bot**; there is no PhoneGuard server in between. Set them up under *Connections* in the app, which explains every step.
+
+- Write commands to the bot in a direct message, without a PIN: `locate`, `track 15`, `alarm`, `photo`, …
+- `stop`, `hide` and `wipe` need the PIN in front (`482913 stop`), because someone holding your phone may also have your chat open.
+- Only messages from the user ID you entered are accepted.
+- The phone asks for new commands every 30 seconds while it is awake. While it sleeps this can take ten minutes or longer, so use SMS when it is urgent.
+- Create a **new bot only for PhoneGuard**. Its token is stored encrypted on the phone, but a phone can be stolen; you can revoke the token at any time.
+
 ## 📲 Installation
 
 1. Grab the latest APK from [**Releases**](https://github.com/l1ve709/PhoneGuard/releases)
 2. Open it and allow *"install unknown apps"*
 3. Open PhoneGuard and save a **PIN** (6–12 digits) and at least one **trusted number**
-4. Tap every line marked ❌ until the status says that protection is fully set up
+4. The set-up assistant explains and asks for one permission at a time. You can continue later with any line marked ❌
 5. Use **Send a test alert** and **Take a test photo** to check that everything works
 6. On Samsung/One UI: also add the app to *Never sleeping apps* (Settings → Battery → Background usage limits)
 
 If Android calls a setting *restricted* (Android 13+), open the system's *App info* page for PhoneGuard, tap ⋮ and choose *Allow restricted settings*.
+
+### If Google Play Protect blocks the installation
+
+Play Protect may refuse with *"This app can request access to sensitive data"*. Google [treats apps as high-risk](https://developers.google.com/android/play-protect/warning-dev-guidance) when they are installed from a browser, messenger or file manager and use permissions such as receiving SMS. PhoneGuard needs that permission for its SMS commands. Installing from a computer has worked in this case:
+
+1. Turn on *USB debugging* in the developer options and connect the phone
+2. Run `adb install PhoneGuard-vX.Y.Z.apk` ([Platform Tools](https://developer.android.com/tools/releases/platform-tools))
+3. Turn USB debugging off again
+
+Only do this with an APK from this repository's Releases page, and compare it with `SHA256SUMS.txt`.
 
 > **Updating from 1.2.1:** your PIN and trusted number are kept. Open the app once afterwards and complete any line marked ❌.
 
@@ -121,7 +141,7 @@ Tags starting with `v` build a signed APK via GitHub Actions, run an end-to-end 
 
 <details>
 <summary><b>Does it work without internet / mobile data?</b></summary>
-Yes. Commands and alerts run over SMS and GPS. Only the optional Telegram delivery needs a data connection.
+Yes. Commands and alerts run over SMS and GPS. Only the optional Discord and Telegram connections need a data connection.
 </details>
 
 <details>

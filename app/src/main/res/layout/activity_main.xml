@@ -8,8 +8,9 @@
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/status_title" android:textAppearance="@style/Section" />
+                <Button android:id="@+id/btnContinue" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_continue" />
                 <LinearLayout android:id="@+id/checks" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/restricted_hint" android:lineSpacingExtra="3dp" android:textSize="14sp" />
+                <TextView android:id="@+id/tvSamsung" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/samsung_hint" android:lineSpacingExtra="3dp" android:textSize="14sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
@@ -17,7 +18,11 @@
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sec_setup" android:textAppearance="@style/Section" />
                 <EditText android:id="@+id/etPin" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/hint_pin" android:inputType="numberPassword" android:textSize="16sp" />
                 <EditText android:id="@+id/etPin2" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/hint_pin_repeat" android:inputType="numberPassword" android:textSize="16sp" />
-                <EditText android:id="@+id/etTrusted" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/hint_trusted" android:inputType="text" android:textSize="16sp" />
+                <LinearLayout android:id="@+id/numbers" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+                <EditText android:id="@+id/etTrusted" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/hint_trusted" android:inputType="phone" android:textSize="16sp" />
+                <TextView android:id="@+id/tvNumber" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:lineSpacingExtra="3dp" android:textSize="14sp" android:visibility="gone" />
+                <Button android:id="@+id/btnAddNumber" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_add_number" />
+                <Button android:id="@+id/btnContact" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_contact" />
                 <Button android:id="@+id/btnSave" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_save" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -49,12 +54,9 @@
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sec_telegram" android:textAppearance="@style/Section" />
-                <TextView android:id="@+id/tvTelegram" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/tg_hint" android:lineSpacingExtra="3dp" android:textSize="14sp" />
-                <EditText android:id="@+id/etToken" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/hint_token" android:inputType="textPassword" android:textSize="16sp" />
-                <EditText android:id="@+id/etChat" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:hint="@string/hint_chat" android:inputType="numberSigned" android:textSize="16sp" />
-                <Button android:id="@+id/btnTgSave" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_tg_save" />
-                <Button android:id="@+id/btnTgOff" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_tg_off" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sec_chat" android:textAppearance="@style/Section" />
+                <TextView android:id="@+id/tvChats" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:lineSpacingExtra="3dp" android:textSize="14sp" />
+                <Button android:id="@+id/btnConnections" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_connections" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
