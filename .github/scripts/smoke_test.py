@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""End-to-end test of the release APK on a running emulator: set-up, SMS commands, alarms, reboot, wipe."""
+import glob
+import os
+import re
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+
+PKG = "com.ediz.koruma"
+PIN = "482913"
+OWNER = "5551234567"
+STRANGER = "5559876543"
+OUT = "smoke"
+os.makedirs(OUT, exist_ok=True)
+
+
+def adb(*args, check=True, timeout=60):
+    r = subprocess.run(["adb", *args], capture_output=True, text=True, timeout=timeout, errors="replace")
+    if check and r.returncode:
+        raise RuntimeError(f"adb {' '.join(args)}: {r.stdout}{r.stderr}")
+    return r.stdout + r.stderr
+
+
+def shell(cmd, **kw):
+    return adb("shell", cmd, **kw)
+
+
+def step(text):
+    print(f"--- {text}", flush=True)
+
+
+def wait(what, condition, seconds=30):
+    end = time.time() + seconds
+    while time.time() < end:
+        if condition():
+            print(f"ok: {what}", flush=True)
+            return
+        time.sleep(1)
+    raise AssertionError(f"timed out: {what}")
+
+
+def nodes():
+    for _ in range(5):
+        shell("uiautomator dump /sdcard/ui.xml", check=False)
+        xml = adb("exec-out", "cat", "/sdcard/ui.xml", check=False)
+        try:
+            return list(ET.fromstring(xml[xml.index("<?xml"):]).iter("node"))
+        except (ValueError, ET.ParseError):
+            time.sleep(1)
+    return []
+
+
+def find(view):
+    for _ in range(12):
+        for n in nodes():
+            if n.get("resource-id") == f"{PKG}:id/{view}":
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+                if y2 - y1 > 20:
+                    return n, (x1 + x2) // 2, (y1 + y2) // 2
+        shell(f"input swipe {W // 2} {H * 7 // 10} {W // 2} {H * 4 // 10} 400")
+        time.sleep(1)
+    raise AssertionError(f"view not found: {view}")
+
+
+def tap(view):
+    _, x, y = find(view)
+    shell(f"input tap {x} {y}")
+    time.sleep(1)
+
+
+def fill(view, text):
+    tap(view)
+    shell(f"input text {text}")
+    shell("input keyevent 111")  # ESC closes the keyboard
+    time.sleep(1)
+
+
+def open_app():
+    shell(f"am start -W -n {PKG}/.MainAlias")
+    time.sleep(2)
+    if any(n.get("resource-id") == f"{PKG}:id/etPinEntry" for n in nodes()):
+        fill("etPinEntry", PIN)
+        tap("btnUnlock")
+        time.sleep(2)
+
+
+def home():
+    shell("input keyevent HOME")
+    time.sleep(2)
+
+
+def sms(sender, text):
+    print(f"sms from {sender}: {text}", flush=True)
+    adb("emu", "sms", "send", sender, text)
+
+
+def siren():
+    dump = shell("dumpsys notification --noredact", check=False)
+    return bool(re.search(rf"NotificationRecord\([^\n]*pkg={PKG}[^\n]*id=1002", dump))
+
+
+def guard():
+    return "isForeground=true" in shell(f"dumpsys activity services {PKG}/.GuardService", check=False)
+
+
+def history():
+    open_app()
+    tap("btnEvents")
+    time.sleep(2)
+    text = "\n".join(n.get("text") or "" for n in nodes())
+    shell("input keyevent BACK")
+    home()
+    return text
+
+
+def crashes():
+    log = adb("logcat", "-d", "-b", "crash", check=False)
+    return log if PKG in log else ""
+
+
+def main():
+    global W, H
+    W, H = map(int, re.findall(r"(\d+)x(\d+)", shell("wm size"))[-1])
+    api = int(shell("getprop ro.build.version.sdk"))
+
+    step("install and start without any permission")
+    print(adb("install", glob.glob("PhoneGuard-*.apk")[0], timeout=180))
+    open_app()
+    adb_png("1-first-start")
+    find("etPin")
+
+    step("grant permissions and set up")
+    print(adb("install", "-r", "-g", glob.glob("PhoneGuard-*.apk")[0], timeout=180))
+    print(shell(f"dpm set-active-admin {PKG}/.AdminReceiver"))
+    shell(f"dumpsys deviceidle whitelist +{PKG}")
+    adb("emu", "geo", "fix", "28.9784", "41.0082")
+    open_app()
+    fill("etPin", PIN)
+    fill("etPin2", PIN)
+    fill("etTrusted", OWNER)
+    tap("btnSave")
+    wait("guard service runs", guard)
+    shell(f"am force-stop com.android.settings")
+    home()
+    open_app()
+    adb_png("2-set-up")
+    home()
+
+    step("ordinary messages and wrong PINs do nothing")
+    for text in ("Hello, how are you?", f"{PIN} is your verification code", "111111 alarm"):
+        sms(STRANGER, text)
+    time.sleep(6)
+    assert not siren(), "siren started by a wrong message"
+
+    step("siren by SMS")
+    sms(OWNER, f"{PIN} alarm")
+    wait("siren on", siren)
+    adb_png("3-siren")
+    sms(OWNER, f"{PIN} stop")
+    wait("siren off", lambda: not siren())
+
+    step("photo and location while the app is in the background")
+    home()
+    adb("emu", "geo", "fix", "28.9784", "41.0082")
+    sms(OWNER, f"{PIN} photo")
+    sms(OWNER, f"{PIN} locate")
+    time.sleep(35)
+    text = history()
+    print(text)
+    assert "Photo taken" in text, "no photo in the history"
+    assert "maps.google.com" in text, "no position in the history"
+
+    step("charger alarm")
+    open_app()
+    tap("swCharger")
+    home()
+    shell("dumpsys battery unplug")
+    wait("siren after unplugging", siren)
+    sms(OWNER, f"{PIN} stop")
+    wait("siren off", lambda: not siren())
+    shell("dumpsys battery reset")
+
+    step("remote lock")
+    sms(OWNER, f"{PIN} lock")
+    wait("screen off", lambda: "mWakefulness=Awake" not in shell("dumpsys power"))
+    shell("input keyevent WAKEUP; wm dismiss-keyguard")
+    time.sleep(2)
+
+    step("a trusted sender is blocked after five wrong PINs")
+    for _ in range(5):
+        sms(OWNER, "111111 info")
+        time.sleep(1)
+    sms(OWNER, f"{PIN} alarm")
+    time.sleep(6)
+    assert not siren(), "sender was not blocked"
+
+    assert not crashes(), crashes()
+
+    step("reboot")
+    adb("reboot")
+    time.sleep(15)
+    adb("wait-for-device", timeout=240)
+    wait("boot", lambda: shell("getprop sys.boot_completed", check=False).strip() == "1", 240)
+    wait("guard service runs again", guard, 120)
+    shell("input keyevent WAKEUP; wm dismiss-keyguard", check=False)
+    time.sleep(30)
+    text = history()
+    print(text)
+    assert "restarted" in text, "reboot was not reported"
+    assert not crashes(), crashes()
+    save_log("logcat")
+
+    step(f"remote wipe on API {api}")
+    log = open(f"{OUT}/wipe.txt", "w")
+    p = subprocess.Popen(["adb", "logcat", "-T", "1"], stdout=log, stderr=log)
+    sms(OWNER, f"{PIN} wipe")
+    time.sleep(20)
+    p.kill()
+    log.close()
+    text = open(f"{OUT}/wipe.txt", errors="replace").read()
+    for line in text.splitlines():
+        if re.search(r"PhoneGuard|wipe|MasterClear|RecoverySystem", line, re.I):
+            print(line)
+    assert "Wipe failed" not in text, "Android refused the wipe"
+    assert re.search(r"rebootWipeUserData|MasterClear|wipe_data|wipe-data|Rebooting|RecoverySystem", text, re.I), "no sign of a wipe"
+    print("ALL PASSED")
+
+
+def adb_png(name):
+    with open(f"{OUT}/{name}.png", "wb") as f:
+        subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, timeout=60)
+
+
+def save_log(name):
+    with open(f"{OUT}/{name}.txt", "w") as f:
+        f.write(adb("logcat", "-d", check=False))
+
+
+try:
+    main()
+except Exception as e:  # keep evidence for every kind of failure
+    print(f"::error::{type(e).__name__}: {str(e)[:500]}")
+    try:
+        adb_png("failure")
+        save_log("failure-logcat")
+        print("\n".join(str(n.get("text")) for n in nodes() if n.get("text")))
+        print(crashes()[:4000])
+    except Exception as e2:
+        print(f"no evidence: {e2}")
+    sys.exit(1)

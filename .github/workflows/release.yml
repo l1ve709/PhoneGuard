@@ -50,7 +50,7 @@ jobs:
       - name: Test and build
         run: |
           chmod +x gradlew
-          ./gradlew testReleaseUnitTest assembleRelease --stacktrace
+          ./gradlew testReleaseUnitTest lintRelease assembleRelease --stacktrace
 
       - name: Verify signature and rename
         run: |
@@ -70,6 +70,7 @@ jobs:
 
   smoke-test:
     needs: build
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -88,14 +89,16 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Install and launch on an emulator
+      - name: End-to-end test on an emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
           disable-animations: true
-          script: bash .github/scripts/smoke-test.sh
+          script: python3 -u .github/scripts/smoke_test.py
 
       - uses: actions/upload-artifact@v4
         if: always()

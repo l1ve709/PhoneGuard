@@ -3,29 +3,59 @@ package com.ediz.koruma;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Settings, kept in device-protected storage so alerts also work after a reboot, before the first unlock. */
 public class Prefs {
-    private static final String FILE = "koruma_prefs";
+    private static final String FILE = "phoneguard";
 
-    private static SharedPreferences sp(Context c) { return c.getSharedPreferences(FILE, Context.MODE_PRIVATE); }
+    static SharedPreferences sp(Context c) {
+        return c.createDeviceProtectedStorageContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
+    }
 
-    public static String pin(Context c) { return sp(c).getString("pin", ""); }
-    public static void setPin(Context c, String v) { sp(c).edit().putString("pin", v).apply(); }
+    public static boolean hasPin(Context c) { return sp(c).contains("pin_hash"); }
+    public static void setPin(Context c, String pin) { sp(c).edit().putString("pin_hash", PinHasher.hash(pin)).apply(); }
+    public static boolean checkPin(Context c, String pin) {
+        return PinHasher.matches(pin, sp(c).getString("pin_hash", null));
+    }
 
-    public static String trusted(Context c) { return sp(c).getString("trusted", ""); }
-    public static void setTrusted(Context c, String v) { sp(c).edit().putString("trusted", v).apply(); }
+    /** Trusted numbers, at most three. */
+    public static List<String> trusted(Context c) { return splitNumbers(sp(c).getString("trusted", "")); }
+    public static void setTrusted(Context c, List<String> v) {
+        sp(c).edit().putString("trusted", String.join(", ", v)).apply();
+    }
+    public static List<String> splitNumbers(String s) {
+        List<String> out = new ArrayList<>();
+        for (String n : s.split("[,;\\n]")) {
+            String t = n.replaceAll("[\\s()-]", "");
+            if (!t.isEmpty() && !out.contains(t)) out.add(t);
+        }
+        return out;
+    }
 
-    public static String simSig(Context c) { return sp(c).getString("sim_sig", ""); }
-    public static void setSimSig(Context c, String v) { sp(c).edit().putString("sim_sig", v).apply(); }
+    public static Set<String> knownSims(Context c) { return new HashSet<>(sp(c).getStringSet("sims", new HashSet<>())); }
+    public static void setKnownSims(Context c, Set<String> v) { sp(c).edit().putStringSet("sims", v).apply(); }
 
-    public static boolean sessionUnlocked(Context c) { return sp(c).getBoolean("unlocked", false); }
-    public static void setSessionUnlocked(Context c, boolean v) { sp(c).edit().putBoolean("unlocked", v).apply(); }
+    public static final String REBOOT_ALERT = "reboot_alert";
+    public static final String LOW_BATTERY = "low_battery";
+    public static final String UNLOCK_WATCH = "unlock_watch";
+    public static final String TRUSTED_ONLY = "trusted_only";
+    public static final String ARM_CHARGER = "arm_charger";
+    public static final String ARM_MOTION = "arm_motion";
 
-    public static int wrongPinCount(Context c) { return sp(c).getInt("wrong_pin", 0); }
-    public static void setWrongPinCount(Context c, int v) { sp(c).edit().putInt("wrong_pin", v).apply(); }
+    public static boolean on(Context c, String key) {
+        boolean def = REBOOT_ALERT.equals(key) || LOW_BATTERY.equals(key) || UNLOCK_WATCH.equals(key);
+        return sp(c).getBoolean(key, def);
+    }
+    public static void set(Context c, String key, boolean v) { sp(c).edit().putBoolean(key, v).apply(); }
 
-    public static int wrongSmsCount(Context c) { return sp(c).getInt("wrong_sms", 0); }
-    public static void setWrongSmsCount(Context c, int v) { sp(c).edit().putInt("wrong_sms", v).apply(); }
-
-    public static boolean rebootAlert(Context c) { return sp(c).getBoolean("reboot_alert", true); }
-    public static void setRebootAlert(Context c, boolean v) { sp(c).edit().putBoolean("reboot_alert", v).apply(); }
+    public static int getInt(Context c, String key) { return sp(c).getInt(key, 0); }
+    public static void setInt(Context c, String key, int v) { sp(c).edit().putInt(key, v).apply(); }
+    public static long getLong(Context c, String key) { return sp(c).getLong(key, 0); }
+    public static void setLong(Context c, String key, long v) { sp(c).edit().putLong(key, v).apply(); }
+    public static String getString(Context c, String key) { return sp(c).getString(key, ""); }
+    public static void setString(Context c, String key, String v) { sp(c).edit().putString(key, v).apply(); }
 }

@@ -1,8 +1,9 @@
 package com.ediz.koruma;
 
 import android.Manifest;
-import android.app.Activity;
+import android.annotation.SuppressLint;
 import android.app.admin.DevicePolicyManager;
+import android.content.ActivityNotFoundException;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -12,170 +13,224 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.Settings;
-import android.widget.Button;
+import android.util.Log;
+import android.util.TypedValue;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class MainActivity extends Activity {
-
+public class MainActivity extends BaseActivity {
     private static final int REQ_PERMS = 1;
-    private static final int REQ_ADMIN = 2;
-    private static final int REQ_BG_LOC = 3;
+    private static final int REQ_BG_LOC = 2;
+    private int missing;
 
     @Override
     protected void onCreate(Bundle s) {
         super.onCreate(s);
-        // On first launch there is no PIN to ask for yet
-        if (!Prefs.pin(this).isEmpty() && !Prefs.sessionUnlocked(this)) {
-            startActivity(new Intent(this, PinActivity.class));
-            finish();
-            return;
-        }
         setContentView(R.layout.activity_main);
 
+        ((EditText) findViewById(R.id.etTrusted)).setText(String.join(", ", Prefs.trusted(this)));
+        ((EditText) findViewById(R.id.etChat)).setText(Telegram.chat(this));
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
-        findViewById(R.id.btnAdmin).setOnClickListener(v -> requestAdmin());
-        findViewById(R.id.btnPerms).setOnClickListener(v -> requestPerms());
-        findViewById(R.id.btnBattery).setOnClickListener(v -> battery());
-        android.widget.CheckBox cb = findViewById(R.id.cbRebootAlert);
-        cb.setChecked(Prefs.rebootAlert(this));
-        cb.setOnCheckedChangeListener((b, checked) -> Prefs.setRebootAlert(this, checked));
+
+        toggle(R.id.swReboot, Prefs.REBOOT_ALERT);
+        toggle(R.id.swLow, Prefs.LOW_BATTERY);
+        toggle(R.id.swUnlock, Prefs.UNLOCK_WATCH);
+        toggle(R.id.swTrusted, Prefs.TRUSTED_ONLY);
+        toggle(R.id.swCharger, Prefs.ARM_CHARGER);
+        toggle(R.id.swMotion, Prefs.ARM_MOTION);
+
+        findViewById(R.id.btnEvents).setOnClickListener(v -> startActivity(new Intent(this, EventsActivity.class)));
+        findViewById(R.id.btnTestSms).setOnClickListener(v -> ifReady(() -> {
+            Alerts.raise(this, getString(R.string.test_msg));
+            toast(R.string.test_sent);
+        }));
+        findViewById(R.id.btnTestPhoto).setOnClickListener(v -> ifReady(() -> {
+            GuardService.run(this, GuardService.PHOTO, null);
+            toast(R.string.test_photo_started);
+        }));
+        findViewById(R.id.btnTestSiren).setOnClickListener(v -> ifReady(() -> {
+            GuardService.run(this, GuardService.SIREN, null);
+            startActivity(new Intent(this, AlarmActivity.class));
+        }));
+
+        findViewById(R.id.btnTgSave).setOnClickListener(v -> saveTelegram());
+        findViewById(R.id.btnTgOff).setOnClickListener(v -> {
+            Telegram.disable(this);
+            ((EditText) findViewById(R.id.etChat)).setText("");
+            refresh();
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (isFinishing()) return;
+        if (Prefs.hasPin(this)) GuardService.run(this, GuardService.REFRESH, null);
+        refresh();
+    }
+
+    private void ifReady(Runnable r) {
+        if (Prefs.hasPin(this)) r.run(); else toast(R.string.err_setup_first);
+    }
+
+    private void toggle(int id, String key) {
+        MaterialSwitch sw = findViewById(id);
+        sw.setSaveEnabled(false); // the stored setting is the only truth
+        sw.setOnClickListener(v -> {
+            if (!Prefs.hasPin(this)) {
+                sw.setChecked(Prefs.on(this, key));
+                toast(R.string.err_setup_first);
+                return;
+            }
+            Prefs.set(this, key, sw.isChecked());
+            GuardService.run(this, GuardService.REFRESH, null);
+        });
     }
 
     private void save() {
-        String p1 = ((EditText) findViewById(R.id.etPin)).getText().toString();
-        String p2 = ((EditText) findViewById(R.id.etPin2)).getText().toString();
-        String t = ((EditText) findViewById(R.id.etTrusted)).getText().toString().trim();
+        EditText e1 = findViewById(R.id.etPin), e2 = findViewById(R.id.etPin2), et = findViewById(R.id.etTrusted);
+        String p1 = e1.getText().toString();
+        List<String> numbers = Prefs.splitNumbers(et.getText().toString());
+        boolean keepPin = p1.isEmpty() && Prefs.hasPin(this);
 
-        if (p1.length() < 6) { toast(getString(R.string.err_pin_short)); return; }
-        if (!p1.equals(p2)) { toast(getString(R.string.err_pin_mismatch)); return; }
-        if (t.isEmpty()) { toast(getString(R.string.err_trusted_missing)); return; }
-
-        Prefs.setPin(this, p1);
-        Prefs.setSessionUnlocked(this, true);
-        Prefs.setTrusted(this, t);
-        SimChangeReceiver.refreshSignature(this);
-        toast(getString(R.string.msg_saved));
-        updateStatus();
-    }
-
-    private void requestAdmin() {
-        ComponentName admin = new ComponentName(this, AdminReceiver.class);
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        if (dpm != null && dpm.isAdminActive(admin)) {
-            toast(getString(R.string.msg_admin_active));
+        if (!keepPin && (p1.length() < PinHasher.MIN_LENGTH || p1.length() > PinHasher.MAX_LENGTH)) {
+            toast(R.string.err_pin_short);
             return;
         }
-        Intent i = new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
-                .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, admin)
-                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                        getString(R.string.admin_explanation));
-        startActivityForResult(i, REQ_ADMIN);
+        if (!p1.equals(e2.getText().toString())) { toast(R.string.err_pin_mismatch); return; }
+        if (numbers.isEmpty() || numbers.size() > 3) { toast(R.string.err_trusted_missing); return; }
+        for (String n : numbers) if (!n.matches("\\+?\\d{5,15}")) { toast(R.string.err_trusted_missing); return; }
+
+        if (!keepPin) Prefs.setPin(this, p1);
+        Session.unlock();
+        Prefs.setTrusted(this, numbers);
+        SimMonitor.trustCurrent(this);
+        e1.setText("");
+        e2.setText("");
+        toast(R.string.msg_saved);
+        GuardService.run(this, GuardService.REFRESH, null);
+        refresh();
     }
 
-    private void requestPerms() {
-        List<String> need = new ArrayList<>();
-        add(need, Manifest.permission.RECEIVE_SMS);
-        add(need, Manifest.permission.SEND_SMS);
-        add(need, Manifest.permission.ACCESS_FINE_LOCATION);
-        add(need, Manifest.permission.READ_PHONE_STATE);
-        add(need, Manifest.permission.CAMERA);
-        if (Build.VERSION.SDK_INT >= 33) add(need, Manifest.permission.POST_NOTIFICATIONS);
-        if (!need.isEmpty()) requestPermissions(need.toArray(new String[0]), REQ_PERMS);
-
-        try {
-            requestPermissions(new String[]{Manifest.permission.READ_PHONE_NUMBERS}, 5);
-        } catch (Throwable ignored) { }
-    }
-
-    private void add(List<String> l, String p) {
-        if (checkSelfPermission(p) != PackageManager.PERMISSION_GRANTED) l.add(p);
-    }
-
-    private void battery() {
-        try {
-            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-            if (pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                toast(getString(R.string.msg_battery_already));
-                return;
+    private void saveTelegram() {
+        String token = ((EditText) findViewById(R.id.etToken)).getText().toString().trim();
+        String chat = ((EditText) findViewById(R.id.etChat)).getText().toString().trim();
+        if (!Telegram.validToken(token) || !Telegram.validChat(chat)) { toast(R.string.tg_bad); return; }
+        Context app = getApplicationContext();
+        Telegram.IO.execute(() -> {
+            boolean ok = false;
+            try {
+                Telegram.configure(app, token, chat);
+                Telegram.send(app, getString(R.string.test_msg), null);
+                ok = true;
+            } catch (Exception e) {
+                Log.w("PhoneGuard", "Telegram test failed: " + e.getClass().getSimpleName());
+                Telegram.disable(app);
             }
-            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                    Uri.parse("package:" + getPackageName())));
-        } catch (Throwable e) {
-            toast(getString(R.string.msg_battery_manual));
+            boolean success = ok;
+            runOnUiThread(() -> {
+                toast(success ? R.string.tg_ok : R.string.tg_fail);
+                if (success) ((EditText) findViewById(R.id.etToken)).setText("");
+                refresh();
+            });
+        });
+    }
+
+    // --- status and set-up steps ---------------------------------------------------------------
+
+    private boolean granted(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+
+    private List<String> missingPermissions() {
+        List<String> all = new ArrayList<>();
+        all.add(Manifest.permission.RECEIVE_SMS);
+        all.add(Manifest.permission.SEND_SMS);
+        all.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        all.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        all.add(Manifest.permission.READ_PHONE_STATE);
+        all.add(Manifest.permission.CAMERA);
+        if (Build.VERSION.SDK_INT >= 33) all.add(Manifest.permission.POST_NOTIFICATIONS);
+        all.removeIf(this::granted);
+        return all;
+    }
+
+    private boolean batteryExempt() {
+        return getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+    }
+
+    private void refresh() {
+        ((MaterialSwitch) findViewById(R.id.swReboot)).setChecked(Prefs.on(this, Prefs.REBOOT_ALERT));
+        ((MaterialSwitch) findViewById(R.id.swLow)).setChecked(Prefs.on(this, Prefs.LOW_BATTERY));
+        ((MaterialSwitch) findViewById(R.id.swUnlock)).setChecked(Prefs.on(this, Prefs.UNLOCK_WATCH));
+        ((MaterialSwitch) findViewById(R.id.swTrusted)).setChecked(Prefs.on(this, Prefs.TRUSTED_ONLY));
+        ((MaterialSwitch) findViewById(R.id.swCharger)).setChecked(Prefs.on(this, Prefs.ARM_CHARGER));
+        ((MaterialSwitch) findViewById(R.id.swMotion)).setChecked(Prefs.on(this, Prefs.ARM_MOTION));
+        ((TextView) findViewById(R.id.tvTelegram)).setText(Telegram.enabled(this) ? R.string.tg_on : R.string.tg_hint);
+
+        ((LinearLayout) findViewById(R.id.checks)).removeAllViews();
+        missing = 0;
+        check(R.string.chk_setup, Prefs.hasPin(this) && !Prefs.trusted(this).isEmpty(),
+                () -> findViewById(R.id.etPin).requestFocus());
+        check(R.string.chk_perms, missingPermissions().isEmpty(), this::requestPerms);
+        if (Build.VERSION.SDK_INT >= 29) {
+            check(R.string.chk_bg, granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION), this::requestBackground);
+        }
+        check(R.string.chk_admin, AdminReceiver.isActive(this), this::requestAdmin);
+        check(R.string.chk_battery, batteryExempt(), this::requestBattery);
+        TextView state = findViewById(R.id.tvState);
+        state.setText(missing == 0 ? getString(R.string.state_ok) : getString(R.string.state_todo, missing));
+    }
+
+    private void check(int label, boolean ok, Runnable fix) {
+        TextView v = new TextView(this);
+        v.setText((ok ? "✅  " : "❌  ") + getString(label));
+        v.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        int pad = Math.round(12 * getResources().getDisplayMetrics().density);
+        v.setPadding(0, pad, 0, pad);
+        if (!ok) {
+            missing++;
+            v.setOnClickListener(x -> fix.run());
+        }
+        ((LinearLayout) findViewById(R.id.checks)).addView(v);
+    }
+
+    private void requestPerms() { requestPermissions(missingPermissions().toArray(new String[0]), REQ_PERMS); }
+
+    private void requestBackground() {
+        // Android only accepts this request after the normal location permission, and on its own
+        if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) { requestPerms(); return; }
+        if (Build.VERSION.SDK_INT >= 29) {
+            requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_BG_LOC);
         }
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
         super.onRequestPermissionsResult(code, perms, results);
-        if (code == REQ_PERMS) {
-            boolean allGranted = true;
-            for (int r : results) if (r != PackageManager.PERMISSION_GRANTED) allGranted = false;
+        for (int r : results) {
+            if (r != PackageManager.PERMISSION_GRANTED) { toast(R.string.msg_perms_denied); break; }
+        }
+        refresh();
+    }
 
-            if (allGranted && Build.VERSION.SDK_INT >= 29
-                    && checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                    != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_BG_LOC);
-                return;
-            }
-            toast(getString(allGranted ? R.string.msg_perms_ok : R.string.msg_perms_denied));
-            updateStatus();
-        } else if (code == REQ_BG_LOC) {
-            updateStatus();
+    private void requestAdmin() {
+        startActivity(new Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
+                .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, new ComponentName(this, AdminReceiver.class))
+                .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, getString(R.string.admin_explanation)));
+    }
+
+    @SuppressLint("BatteryLife")
+    private void requestBattery() {
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (ActivityNotFoundException e) {
+            toast(R.string.msg_battery_manual);
         }
     }
-
-    @Override
-    protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (req == REQ_ADMIN) updateStatus();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        updateStatus();
-    }
-
-    private void updateStatus() {
-        DevicePolicyManager dpm = (DevicePolicyManager) getSystemService(Context.DEVICE_POLICY_SERVICE);
-        boolean admin = dpm != null && dpm.isAdminActive(new ComponentName(this, AdminReceiver.class));
-        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
-        boolean batt = pm.isIgnoringBatteryOptimizations(getPackageName());
-
-        String ok = getString(R.string.val_ok);
-        String no = getString(R.string.val_missing);
-
-        boolean smsOk = checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
-                && checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
-        boolean bgLoc = checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED;
-
-        StringBuilder sb = new StringBuilder(getString(R.string.status_title)).append("\n");
-        sb.append(getString(R.string.status_pin, Prefs.pin(this).isEmpty()
-                ? getString(R.string.val_notset) : ok)).append("\n");
-        sb.append(getString(R.string.status_trusted, Prefs.trusted(this).isEmpty()
-                ? no : "✔ " + Prefs.trusted(this))).append("\n");
-        sb.append(getString(R.string.status_admin, admin
-                ? getString(R.string.val_active) : getString(R.string.val_disabled))).append("\n");
-        sb.append(getString(R.string.status_sms, smsOk ? ok : no)).append("\n");
-        sb.append(getString(R.string.status_location, LocationHelper.hasPermission(this) ? ok : no)).append("\n");
-        sb.append(getString(R.string.status_bgloc, bgLoc ? ok : getString(R.string.val_off_bg))).append("\n");
-        sb.append(getString(R.string.status_battery, batt
-                ? getString(R.string.val_exempt) : getString(R.string.val_disabled))).append("\n");
-        sb.append(getString(R.string.status_simsig, Prefs.simSig(this).isEmpty()
-                ? getString(R.string.val_pending) : ok)).append("\n");
-        sb.append("• ").append(getString(Prefs.rebootAlert(this)
-                ? R.string.val_ok : R.string.val_disabled)).append(" ")
-                .append(getString(R.string.lbl_reboot_alert));
-
-        TextView tv = findViewById(R.id.tvStatus);
-        tv.setText(sb.toString());
-    }
-
-    private void toast(String m) { Toast.makeText(this, m, Toast.LENGTH_SHORT).show(); }
 }
