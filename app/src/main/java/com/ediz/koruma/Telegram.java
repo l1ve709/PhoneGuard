@@ -28,6 +28,9 @@ final class Telegram {
     private static final String TOKEN = "tg_token";
     private static final String CHAT = "tg_chat";
 
+    /** The request itself is not acceptable, so repeating it is pointless. */
+    private static final class RejectedException extends IOException { }
+
     private Telegram() { }
 
     static boolean validToken(String s) { return s.matches("\\d{5,}:[A-Za-z0-9_-]{30,}"); }
@@ -59,6 +62,9 @@ final class Telegram {
             String text = Build.MODEL + " · " + DateFormat.getDateTimeInstance().format(new Date(e.id)) + "\n" + e.text;
             try {
                 send(c, text, e.photo ? EventLog.photo(c, e.id) : null);
+            } catch (RejectedException ex) {
+                // Would fail every time; it must not hold up the alerts behind it
+                Log.w("PhoneGuard", "Telegram rejected an event");
             } catch (Exception ex) {
                 // Retried on the next event or when the connection returns
                 Log.w("PhoneGuard", "Telegram delivery failed: " + ex.getClass().getSimpleName());
@@ -104,6 +110,7 @@ final class Telegram {
             h.setFixedLengthStreamingMode(body.length);
             try (OutputStream o = h.getOutputStream()) { o.write(body); }
             int code = h.getResponseCode();
+            if (code == 400 || code == 413) throw new RejectedException();
             if (code != 200) throw new IOException("HTTP " + code);
             try (InputStream in = h.getInputStream()) { while (in.read() >= 0) { /* drain */ } }
         } finally {

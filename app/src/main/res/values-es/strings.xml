@@ -5,7 +5,7 @@
     <string name="admin_disable_warn">Si desactiva PhoneGuard, el bloqueo y borrado remoto dejarán de funcionar. ¿Continuar?</string>
     <string name="hint_pin">PIN de PhoneGuard (6–12 dígitos)</string>
     <string name="hint_pin_repeat">Repita el PIN</string>
-    <string name="hint_trusted">Números de confianza con prefijo (hasta 3, separados por comas)</string>
+    <string name="hint_trusted">Números de confianza (1–3): +34…, +34…</string>
     <string name="btn_save">Guardar</string>
     <string name="help_commands">Envíe por SMS su PIN y un comando, por ejemplo «482913 locate».\n\n• locate: enlace del mapa con la posición\n• track 15: posición cada 15 min, 12 veces\n• untrack: detener el seguimiento\n• alarm: sirena, incluso en silencio\n• stop: detener la sirena\n• lock: bloquear la pantalla\n• wipe: restablecer de fábrica\n• photo: foto con la cámara frontal\n• info: batería, operador, estado\n• hide / show: ocultar o mostrar el icono\n• ring: subir el timbre</string>
     <string name="err_pin_short">El PIN debe tener de 6 a 12 dígitos</string>

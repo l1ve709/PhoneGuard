@@ -5,7 +5,7 @@
     <string name="admin_disable_warn">PhoneGuard devre dışı kalırsa uzaktan kilitleme ve silme çalışmaz. Devam edilsin mi?</string>
     <string name="hint_pin">PhoneGuard PIN kodu (6–12 hane)</string>
     <string name="hint_pin_repeat">PIN tekrar</string>
-    <string name="hint_trusted">Güvenilir numaralar, ülke koduyla (en fazla 3, virgülle ayırın)</string>
+    <string name="hint_trusted">Güvenilir numaralar (1–3): +90…, +90…</string>
     <string name="btn_save">Kaydet</string>
     <string name="help_commands">PIN’inizi ve ardından komutu SMS ile gönderin, örneğin “482913 konum”.\n\n• konum: haritada konum bağlantısı\n• takip 15: 15 dakikada bir konum, 12 kez\n• takipdur: takibi durdur\n• alarm: sessiz modda bile siren\n• durdur: sireni durdur\n• kilit: ekranı kilitle\n• sil: fabrika ayarlarına dön\n• foto: ön kamera fotoğrafı\n• bilgi: pil, operatör, durum\n• gizle / ac: uygulama simgesini gizle veya geri getir\n• ses: zil sesini aç</string>
     <string name="err_pin_short">PIN 6 ile 12 hane arasında olmalı</string>

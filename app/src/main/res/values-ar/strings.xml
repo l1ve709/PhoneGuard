@@ -5,7 +5,7 @@
     <string name="admin_disable_warn">إذا عطّلت PhoneGuard فل يعمل القفل أو المسح عن بعد. هل تريد المتابعة؟</string>
     <string name="hint_pin">رمز PhoneGuard (من 6 إلى 12 رقمًا)</string>
     <string name="hint_pin_repeat">أعد إدخال الرمز</string>
-    <string name="hint_trusted">الأرقام الموثوقة مع رمز الدولة (حتى 3، تفصلها فواصل)</string>
+    <string name="hint_trusted">الأرقام الموثوقة (1–3)، تفصلها فواصل</string>
     <string name="btn_save">حفظ</string>
     <string name="help_commands">أرسل رمزك متبوعًا بالأمر في رسالة SMS، مثل: 482913 locate\n\n• locate: رابط خريطة بالموقع\n• track 15: الموقع كل 15 دقيقة، 12 مرة\n• untrack: إيقاف التتبع\n• alarm: صفارة إنذار حتى في الوضع الصامت\n• stop: إيقاف الصفارة\n• lock: قفل الشاشة\n• wipe: إعادة ضبط المصنع\n• photo: صورة بالكاميرا الأمامية\n• info: البطارية والمشغّل والحالة\n• hide / show: إخفاء أيقونة التطبيق أو إظهارها\n• ring: رفع صوت الرنين</string>
     <string name="err_pin_short">يجب أن يتكون الرمز من 6 إلى 12 رقمًا</string>
