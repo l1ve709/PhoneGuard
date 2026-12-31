@@ -1,24 +1,29 @@
 package com.ediz.koruma;
 
 import android.app.admin.DeviceAdminReceiver;
+import android.app.admin.DevicePolicyManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.UserManager;
+import android.os.UserHandle;
 
 public class AdminReceiver extends DeviceAdminReceiver {
-    @Override
-    public void onEnabled(Context context, Intent intent) {
-        Prefs.setSessionUnlocked(context, false);
-        try {
-            context.getSystemService(android.app.admin.DevicePolicyManager.class)
-                    .addUserRestriction(new android.content.ComponentName(context, AdminReceiver.class),
-                            UserManager.DISALLOW_SAFE_BOOT);
-        } catch (Throwable ignored) {
-        }
+
+    static boolean isActive(Context c) {
+        return c.getSystemService(DevicePolicyManager.class).isAdminActive(new ComponentName(c, AdminReceiver.class));
     }
 
     @Override
-    public CharSequence onDisableRequested(Context context, Intent intent) {
-        return context.getString(R.string.admin_disable_warn);
+    public CharSequence onDisableRequested(Context c, Intent i) {
+        if (Prefs.hasPin(c)) Alerts.raise(c, c.getString(R.string.alert_fmt, c.getString(R.string.evt_admin_off)));
+        return c.getString(R.string.admin_disable_warn);
+    }
+
+    /** Wrong PIN, pattern or password on the phone's own lock screen. */
+    @Override
+    public void onPasswordFailed(Context c, Intent i, UserHandle user) {
+        if (!Prefs.hasPin(c) || !Prefs.on(c, Prefs.UNLOCK_WATCH)) return;
+        int n = c.getSystemService(DevicePolicyManager.class).getCurrentFailedPasswordAttempts();
+        if (n > 0 && n % 3 == 0) GuardService.run(c, GuardService.INTRUDER, c.getString(R.string.evt_unlock_failed, n));
     }
 }

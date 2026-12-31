@@ -3,8 +3,6 @@
     <uses-policies>
         <force-lock />
         <wipe-data />
-        <reset-password />
-        <disable-camera />
-        <limit-password />
+        <watch-login />
     </uses-policies>
 </device-admin>

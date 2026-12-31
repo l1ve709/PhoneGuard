@@ -1,6 +1,7 @@
 package com.ediz.koruma;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.location.Location;
@@ -9,6 +10,8 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Looper;
 
+/** Callers go through hasPermission(); a permission revoked meanwhile is caught where it is used. */
+@SuppressLint("MissingPermission")
 public class LocationHelper {
 
     public interface Callback {

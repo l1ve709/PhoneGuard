@@ -22,43 +22,51 @@ SMS komutları **her dilde çalışır**: hem İngilizce (`locate`, `alarm`, `st
 
 | Özellik | Açıklama |
 |---|---|
-| 🔔 SIM Değişikliği Alarmı | Hırsız SIM kartı değiştirirse güvenilir numaranıza otomatik SMS + GPS konumu gönderilir |
-| 📍 Uzaktan Konum Takibi | SMS ile harita linki döner (GPS + şebeke, arka planda çalışır) |
-| 🚨 Yüksek Sesli Siren | Telefon sessiz modda olsa bile medya sesi maksimumda çalar, ekran aydınlanır |
-| 🔒 Uzaktan Kilitleme | Ekranı kilitler, isterseniz yeni şifre belirler |
-| 💣 Fabrika Ayarları | Kişisel verileri uzaktan siler |
-| 📸 Hırsız Fotoğrafı | Ön kameradan gizlice fotoğraf çeker, galeriye kaydeder |
-| 🕵 Gizli Mod | Uygulama menüden kaybolur, sadece SMS komutuyla geri gelir |
-| ⛔ Yanlış PIN Koruması | Uygulamaya veya SMS'e 3 kez yanlış PIN → fotoğraf + uyarı SMS'i |
-| 🔄 Otomatik Devamlılık | Cihaz yeniden başlasa da koruma aktif kalır |
-| 🔋 Samsung Pil Optimizasyonu | Muafiyet isteği ile agresif kapatmaya karşı korunur |
+| 📍 Uzaktan konum | SMS ile harita bağlantısı; `takip` ile düzenli konum |
+| 🔔 SIM değişikliği | Yeni SIM takılınca konumla birlikte uyarı |
+| 🚨 Siren | Alarm kanalından çalar, sessiz modda da duyulur |
+| 📸 Hırsız fotoğrafı | Uygulamada veya ekran kilidinde 3 yanlış denemede ön kamera fotoğrafı |
+| 🔌 Başıboş bırakma modu | Şarj kablosu çekilince veya telefon hareket edince siren ve uyarı |
+| 🔋 Pil, kapanma ve yeniden başlatma uyarıları | Son veya güncel konumla |
+| 🔒 Uzaktan kilit ve silme | Cihaz yöneticisi yetkisiyle |
+| 🗂 Olay geçmişi | Telefonda 30 gün şifreli saklanır, CSV olarak aktarılır |
+| 💬 Discord ve Telegram (isteğe bağlı) | Kendi botunuzla uyarı ve fotoğraf alın, komut gönderin |
+| 👥 Güvenilir numaralar | En fazla üç numara, ülke kodu otomatik eklenir |
 
 ## 📲 Kurulum
 
-1. `KorumaKam-v1.0.apk` dosyasını telefonunuza kopyalayın ve açın
-2. "Bilinmeyen kaynaklara izin ver" deyin
-3. Uygulamada sırayla:
-   - **PIN** (min 6 hane) ve **güvenilir numara** girip kaydedin
-   - **Cihaz yöneticisini** etkinleştirin
-   - **İzinleri** verin (SMS, konum, telefon, bildirim)
-   - **Pil optimizasyonundan** muaf tutun
-4. Ayarlar > Pil > Uygulama uyku modu listesinden çıkarın (One UI)
+1. [Releases](https://github.com/l1ve709/PhoneGuard/releases) sayfasından son APK'yı indirip açın
+2. "Bilinmeyen uygulamaları yükle" iznini verin
+3. **PIN** (6–12 hane) ve en az bir **güvenilir numara** kaydedin
+4. Kurulum sihirbazı izinleri tek tek açıklayarak ister. ❌ işaretli satırlardan daha sonra devam edebilirsiniz
+5. **Deneme uyarısı gönder** ve **Deneme fotoğrafı çek** ile kontrol edin
+6. Samsung'da uygulamayı *Asla uykuya geçmeyen uygulamalar* listesine ekleyin
+
+Android 13+ bir ayarın *kısıtlı* olduğunu söylerse PhoneGuard'ın sistemdeki *Uygulama bilgileri* sayfasında ⋮ → *Kısıtlanmış ayarlara izin ver*'i seçin.
+
+**Google Play Protect kurulumu engellerse:** PhoneGuard, SMS komutları için SMS alma izni ister ve Google bu izni riskli sayar. Bu durumda telefonda *USB hata ayıklama*'yı açıp bilgisayardan `adb install PhoneGuard-vX.Y.Z.apk` ile kurabilirsiniz. Ardından USB hata ayıklamayı kapatın. Yalnızca bu deponun Releases sayfasındaki APK'yı kullanın.
+
+## 💬 Discord ve Telegram
+
+Uygulamadaki *Bağlantılar* ekranından kendi botunuzu bağlayın. Bota özel mesajla PIN'siz komut yazabilirsiniz (`konum`, `foto`, `alarm`). `durdur`, `gizle` ve `sil` için başına PIN yazmanız gerekir. Telefon uykudayken komutun ulaşması on dakika veya daha uzun sürebilir. Yalnızca PhoneGuard için yeni bir bot oluşturun.
 
 ## 📱 SMS Komutları
 
 Tüm komutlar PIN ile başlar. Örnek: PIN'iniz `482913` ise (İngilizce ve Türkçe karşılıklar):
 
 ```
-482913 konum / locate     → 📍 harita linki ile yanıt verir
-482913 alarm / alarm      → 🚨 siren başlatır (sessiz modda bile)
-482913 durdur / stop      → sireni kapatır (uygulamadan PIN ile de olur)
-482913 kilit 9999 / lock  → ekranı kilitler + yeni şifre 9999
-482913 sil / wipe         → 💣 fabrika ayarlarına döner
-482913 foto / photo       → 📸 ön kamera fotoğrafı çeker
-482913 bilgi / info       → batarya, operatör, hat, yönetici durumu
-482913 gizle / hide       → uygulama ikonunu gizler
-482913 ac / show          → uygulamayı geri getirir
-482913 ses / ring         → zil profilini normale alır
+482913 konum / locate      → 📍 harita bağlantısı
+482913 takip 15 / track 15 → 15 dakikada bir konum, 12 kez (5–120 dk)
+482913 takipdur / untrack  → takibi durdurur
+482913 alarm               → 🚨 siren başlatır (sessiz modda bile)
+482913 durdur / stop       → sireni ve başıboş bırakma modunu kapatır
+482913 kilit / lock        → ekranı kilitler
+482913 sil / wipe          → 💣 fabrika ayarlarına döner
+482913 foto / photo        → 📸 ön kamera fotoğrafı çeker
+482913 bilgi / info        → pil, operatör ve koruma durumu
+482913 gizle / hide        → uygulama simgesini gizler
+482913 ac / show           → uygulama simgesini geri getirir
+482913 ses / ring          → zil sesini açar
 ```
 
 ## 🔨 Derleme
@@ -89,25 +97,25 @@ EOF
 
 ## ⚠️ Sınırlar ve Yasal Not
 
-- Cihaz **kilitliyken/kapalıyken** SMS işlenemez (SIM PIN kapalı olmalı); internet açıldığında komutlar işlenir.
-- Android 10+ bazı kimlik bilgilerini kısıtlar; SIM tespiti operatör/hat/ICCID kombinasyonuyla yapılır.
+- Yeniden başlatmadan sonra SMS komutları, ekran kilidi ilk kez açılana kadar işlenmez. Yeniden başlatma ve SIM uyarıları bunu beklemez.
+- Android 11+ sürümlerde uzaktan fotoğraf, yeniden başlatmadan sonra PhoneGuard bir kez açılana kadar çalışmaz.
+- Android 8'den beri uygulamalar ekran şifresini değiştiremez.
+- SMS güvenli bir kanal değildir: komutlar PIN'inizi düz metin olarak taşır. Başka yerde kullanmadığınız bir PIN seçin.
 - Bu araç **yalnızca kendi cihazınızı** veya açık rızasıyla sahip olduğunuz cihazları korumak içindir. Sahibinin bilgisi ve rızası dışında bir cihaza kurmak, izlemek veya uzaktan kontrol etmek çoğu ülkede suçtur (KVKK, GDPR, TCK vb.). Geliştirici kötüye kullanımdan sorumlu tutulamaz.
 
 ## 📁 Yapı
 
 ```
 app/src/main/java/com/ediz/koruma/
-├── MainActivity.java      → kurulum sihirbazı (PIN, numara, izinler)
-├── PinActivity.java       → uygulama kilidi + hırsız selfie tetikleyicisi
-├── AlarmActivity.java     → tam ekran siren ekranı
-├── SmsCommandReceiver.java→ uzak SMS komut işleyici
-├── SimChangeReceiver.java → boot + SIM değişim algılama
-├── LocateService.java     → foreground konum servisi
-├── AlarmService.java      → siren servisi (mediaPlayback)
-├── PhotoService.java      → ön kamera servisi (camera)
-├── LocationHelper.java    → GPS/network konum sağlayıcı
-├── AdminReceiver.java     → device admin (kilit/silme yetkisi)
-├── SmsSender.java         → çok parçalı SMS gönderimi
-├── Prefs.java             → SharedPreferences yardımcısı
-└── Notify.java            → bildirim kanalları
+├── GuardService.java       → sürekli çalışan koruma servisi (SIM, kapanma, şarj, hareket, konum)
+├── SmsCommandReceiver.java → SMS komutları ve deneme sınırı
+├── CommandParser.java      → SMS metnini komuta çevirir
+├── MainActivity.java       → kurulum, durum ve ayarlar
+├── EventsActivity.java     → olay geçmişi
+├── EventLog.java, Crypto.java → şifreli kayıt
+├── Chat.java, Discord.java, Telegram.java → isteğe bağlı bot bağlantıları
+├── Commands.java           → SMS ve bot komutlarını yürütür
+├── SetupActivity.java      → izin sihirbazı
+├── PhotoCapture.java, Siren.java, SimMonitor.java, LocationHelper.java
+└── PinHasher.java, AttemptLimiter.java, MotionDetector.java → birim testli çekirdek
 ```
