@@ -14,6 +14,12 @@ public class AlarmActivity extends BaseActivity {
     @SuppressWarnings("deprecation")
     protected void onCreate(Bundle s) {
         super.onCreate(s);
+        if (!Siren.isOn() && getIntent().getBooleanExtra(Notify.FROM_NOTIFICATION, false)) {
+            // Android may still open a notification that was just cancelled, which would turn the screen
+            // back on right after a lock command
+            finishAndRemoveTask();
+            return;
+        }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (Build.VERSION.SDK_INT < 27) {
             // Later versions use the manifest attributes

@@ -263,10 +263,19 @@ def commands():
     shell("dumpsys battery reset")
 
     step("remote lock")
-    sms(OWNER, f"{PIN} lock")
-    wait("screen off", lambda: "mWakefulness=Awake" not in shell("dumpsys power"))
-    shell("input keyevent WAKEUP; wm dismiss-keyguard")
-    time.sleep(2)
+    asleep = lambda: "mWakefulness=Awake" not in shell("dumpsys power")
+    # Locking right after a siren used to turn the screen back on now and then
+    for _ in range(4):
+        sms(OWNER, f"{PIN} alarm")
+        wait("siren on", siren)
+        sms(OWNER, f"{PIN} stop")
+        wait("siren off", lambda: not siren())
+        sms(OWNER, f"{PIN} lock")
+        wait("screen off", asleep)
+        time.sleep(3)
+        assert asleep(), "the screen came back on after locking"
+        shell("input keyevent WAKEUP; wm dismiss-keyguard")
+        time.sleep(2)
 
     step("a trusted sender is blocked after five wrong PINs")
     for _ in range(5):

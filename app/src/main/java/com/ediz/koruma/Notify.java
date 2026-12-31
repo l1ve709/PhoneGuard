@@ -48,9 +48,11 @@ public class Notify {
                 .build();
     }
 
+    static final String FROM_NOTIFICATION = "from_notification";
+
     private static PendingIntent open(Context c, Class<?> activity) {
         return PendingIntent.getActivity(c, activity.hashCode(),
-                new Intent(c, activity).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                new Intent(c, activity).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra(FROM_NOTIFICATION, true),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 }
