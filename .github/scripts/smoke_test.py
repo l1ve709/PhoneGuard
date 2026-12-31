@@ -83,8 +83,19 @@ def fill(view, text, clear=0):
 
 
 def open_app():
-    shell(f"am start -W -n {PKG}/.MainAlias")
-    time.sleep(2)
+    # A busy emulator may drop the start or show it late
+    for _ in range(4):
+        shell("cmd statusbar collapse", check=False)
+        shell(f"am start -W -n {PKG}/.MainAlias")
+        for _ in range(5):
+            if any(n.get("package") == PKG for n in nodes()):
+                break
+            time.sleep(1)
+        else:
+            continue
+        break
+    else:
+        raise AssertionError("the app does not come to the foreground")
     if any(n.get("resource-id") == f"{PKG}:id/etPinEntry" for n in nodes()):
         fill("etPinEntry", PIN)
         tap("btnUnlock")
