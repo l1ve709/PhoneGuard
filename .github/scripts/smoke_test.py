@@ -117,6 +117,10 @@ def siren():
     return bool(re.search(rf"NotificationRecord\([^\n]*pkg={PKG}[^\n]*id=1002", dump))
 
 
+def asleep():
+    return "mWakefulness=Awake" not in shell("dumpsys power")
+
+
 def siren_screen():
     # Only the "Hist" lines list open screens; others also mention the last one that was closed
     dump = shell("dumpsys activity activities", check=False)
@@ -233,8 +237,9 @@ def commands():
     step("siren while the screen is off")
     shell("input keyevent SLEEP")
     time.sleep(3)
+    assert asleep(), "the screen came back on"
     sms(OWNER, f"{PIN} alarm")
-    wait("siren screen shown over the lock screen", siren_screen)
+    wait("siren screen shown over the lock screen", lambda: siren_screen() and not asleep())
     sms(OWNER, f"{PIN} stop")
     wait("siren off", lambda: not siren())
     wait("siren screen closed", lambda: not siren_screen())
@@ -263,7 +268,6 @@ def commands():
     shell("dumpsys battery reset")
 
     step("remote lock")
-    asleep = lambda: "mWakefulness=Awake" not in shell("dumpsys power")
     # Locking right after a siren used to turn the screen back on now and then
     for _ in range(4):
         sms(OWNER, f"{PIN} alarm")
