@@ -36,5 +36,6 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
         android:backgroundTint="@color/primary"
+        android:textColor="@color/white"
         android:text="@string/btn_unlock" />
 </LinearLayout>
