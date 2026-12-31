@@ -103,7 +103,7 @@ EOF
 # → app/build/outputs/apk/release/app-release.apk
 ```
 
-Tags starting with `v` automatically produce a debug-signed APK via GitHub Actions.
+Tags starting with `v` build a signed APK via GitHub Actions, test that it installs and starts on Android 8, 12 and 14 emulators, and attach it to the release.
 
 ## ❓ FAQ
 
