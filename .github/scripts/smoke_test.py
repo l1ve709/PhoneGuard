@@ -116,7 +116,13 @@ def tap_described(text):
 
 
 def sent():
-    return shell("content query --uri content://sms/sent --projection body", check=False)
+    query = "content query --uri content://sms/sent --projection body"
+    out = shell(query, check=False)
+    if "Row:" not in out and "No result" not in out:
+        out = shell(f"su 0 {query}", check=False)  # Android 8 does not let the shell read SMS
+    # Never mistake an unreadable list for an empty one
+    assert "Row:" in out or "No result" in out, f"cannot read the sent SMS: {out[:300]}"
+    return out
 
 
 def home():
