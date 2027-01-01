@@ -1,0 +1,50 @@
+name: README screenshots
+
+# Takes pictures of the latest release. Download them from the run and run docs/img/src/render.js.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: [.github/workflows/screenshots.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, tr]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the latest release
+        run: gh release download --pattern 'PhoneGuard-*.apk'
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Take screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          enable-hw-keyboard: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-front emulated -camera-back emulated
+          disable-animations: true
+          script: python3 -u .github/scripts/smoke_test.py screenshots ${{ matrix.lang }}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-${{ matrix.lang }}
+          path: smoke/

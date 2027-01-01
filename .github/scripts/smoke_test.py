@@ -175,6 +175,8 @@ def main():
     api = int(shell("getprop ro.build.version.sdk"))
 
     new = glob.glob("PhoneGuard-*.apk")[0]
+    if sys.argv[1] == "screenshots":
+        return screenshots(new, sys.argv[2])
     old = "old/old.apk"
     # The reboot part starts from the previous release to cover the update as well
     upgrade = sys.argv[1] == "reboot" and os.path.exists(old)
@@ -213,6 +215,71 @@ def main():
     else:
         reboot_and_wipe(api)
     print("ALL PASSED")
+
+
+def screenshots(apk, lang):
+    """Pictures for the README, taken from the real app. Needs Android 13+ for the app language."""
+    def clean_status_bar():
+        shell("settings put global sysui_demo_allowed 1")
+        demo = "am broadcast -a com.android.systemui.demo -e command"
+        shell(f"{demo} enter; {demo} clock -e hhmm 0941; {demo} notifications -e visible false; "
+              f"{demo} battery -e level 100 -e plugged false; {demo} network -e wifi show -e level 4; "
+              f"{demo} network -e mobile show -e datatype none -e level 4")
+        time.sleep(2)
+
+    def restart():
+        shell(f"am force-stop {PKG}")
+        open_app()
+
+    print(adb("install", apk, timeout=180))
+    shell(f"cmd locale set-app-locales {PKG} --user 0 --locales {lang}")
+    adb("emu", "geo", "fix", "28.9784", "41.0082")
+    clean_status_bar()
+    open_app()
+    fill("etPin", PIN)
+    fill("etPin2", PIN)
+    fill("etTrusted", "2025550123")
+    tap("btnSave")
+    find("tvStepTitle")
+    time.sleep(4)  # until the "saved" message is gone
+    adb_png("wizard")
+
+    print(adb("install", "-r", "-g", apk, timeout=180))
+    shell(f"dpm set-active-admin {PKG}/.AdminReceiver; dumpsys deviceidle whitelist +{PKG}")
+    restart()
+    wait("guard service runs", guard)
+    time.sleep(2)
+    adb_png("main")
+
+    home()
+    shell("dumpsys battery unplug; dumpsys battery set level 50")
+    time.sleep(2)
+    shell("dumpsys battery set level 12")
+    time.sleep(8)
+    shell("dumpsys battery reset")
+    sms(OWNER, f"{PIN} photo")
+    time.sleep(12)
+    sms(OWNER, f"{PIN} locate")
+    time.sleep(30)
+    clean_status_bar()
+    open_app()
+    for button, name in (("btnEvents", "history"), ("btnAlerts", "notifications"), ("btnConnections", "connections")):
+        tap(button)
+        time.sleep(3)
+        adb_png(name)
+        shell("input keyevent BACK")
+        time.sleep(1)
+    tap("btnTestSiren")
+    wait("siren screen", siren_screen)
+    time.sleep(8)  # until the notification banner is gone
+    adb_png("siren")
+    sms(OWNER, f"{PIN} stop")
+    wait("siren off", lambda: not siren())
+    shell("cmd uimode night yes")
+    restart()
+    time.sleep(2)
+    adb_png("main-dark")
+    assert not crashes(), crashes()
 
 
 def wizard():
