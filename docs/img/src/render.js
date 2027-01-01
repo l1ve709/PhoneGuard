@@ -52,9 +52,10 @@ const T = {
 const css = `
 *{box-sizing:border-box;margin:0}
 body{font-family:"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased}
-.phone{width:400px;height:862px;padding:11px;border-radius:52px;background:#101715;box-shadow:inset 0 0 0 2px #3a4642}
+.phone{width:400px;height:817px;padding:11px;border-radius:52px;background:#101715;box-shadow:inset 0 0 0 2px #3a4642}
 .screen{width:100%;height:100%;border-radius:42px;overflow:hidden;position:relative;background:#f4f7f5}
-.screen img{width:100%;display:block}
+/* leaves out the status bar, which emulators do not draw reliably */
+.screen img{width:100%;display:block;margin-top:-45px}
 .chat{padding:22px 16px;display:flex;flex-direction:column;gap:10px;font-size:16.5px;line-height:1.38;color:#17211d}
 .chat h1{font-size:20px;font-weight:600;text-align:center;padding:12px 0 14px;margin:0 -16px 4px;border-bottom:1px solid #dde5e1}
 .day{text-align:center;font-size:13px;color:#61706a;margin-top:6px}
@@ -98,9 +99,9 @@ for (const [lang, t] of Object.entries(T)) {
   render(`${lang}/banner.png`, 1280, 640, 1, `<div class="banner"><div class="copy"><div class="brand">${logo}PhoneGuard</div>
     <h1>${t.title}</h1><p>${t.sub}</p><div class="tags">${t.tags.map(x => `<span>${x}</span>`).join('')}</div></div>
     ${phone(shot(lang, 'main'), 'one')}${phone(chat(t), 'two')}</div>`);
-  render(`${lang}/sms.png`, 400, 862, 1.5, phone(chat(t)));
+  render(`${lang}/sms.png`, 400, 817, 1.5, phone(chat(t)));
   for (const name of ['wizard', 'main', 'main-dark', 'notifications', 'siren']) {
-    render(`${lang}/${name}.png`, 400, 862, 1.5, phone(shot(lang, name)));
+    render(`${lang}/${name}.png`, 400, 817, 1.5, phone(shot(lang, name)));
   }
 }
 fs.rmSync(tmp, { recursive: true, force: true });

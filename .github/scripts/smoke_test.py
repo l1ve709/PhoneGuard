@@ -233,7 +233,7 @@ def screenshots(apk, lang):
 
     # Nothing else may cover the app: no "isn't responding" windows, no message banners
     shell("settings put global hide_error_dialogs 1")
-    shell("cmd appops set com.google.android.apps.messaging POST_NOTIFICATION ignore")
+    shell("pm disable-user --user 0 com.google.android.apps.messaging")
     print(adb("install", apk, timeout=180))
     shell(f"cmd locale set-app-locales {PKG} --user 0 --locales {lang}")
     clean_status_bar()
