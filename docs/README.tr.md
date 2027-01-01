@@ -13,7 +13,7 @@
 
 ### [Son sürümü indir (APK)](https://github.com/l1ve709/PhoneGuard/releases/latest)
 
-[Kurulum](#kurulum) · [Komutlar](#komutlar) · [Discord ve Telegram](#discord-ve-telegram) · [Sınırlar](#androidin-izin-vermedikleri) · [SSS](#sık-sorulan-sorular)
+[Kurulum](#kurulum) · [Komutlar](#komutlar) · [Tek kullanımlık kodlar](#tek-kullanımlık-kodlar) · [Discord ve Telegram](#discord-ve-telegram) · [Sınırlar](#androidin-izin-vermedikleri) · [SSS](#sık-sorulan-sorular)
 
 </div>
 
@@ -23,6 +23,7 @@ PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yard�
 
 - **Hesap, sunucu ve abonelik yok.** Telefonlarınız doğrudan birbiriyle haberleşir.
 - **İnternetsiz çalışır.** İnternet yalnızca isteğe bağlı Discord ve Telegram bağlantıları için gerekir.
+- **Ele geçirilen mesaj işe yaramaz.** [Tek kullanımlık kodlarla](#tek-kullanımlık-kodlar) gönderilen bir komutu okuyan kişi onu yeniden kullanamaz.
 - **Açık kaynak, reklamsız ve takipsiz.** Fotoğraflar ve geçmiş telefonunuzda şifreli saklanır.
 
 ## Ekran görüntüleri
@@ -38,6 +39,11 @@ PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yard�
     <td align="center"><img src="img/tr/notifications.png" alt="Her olay için SMS kutusu olan bildirim ayarları"><br><b>Uyarıları siz seçin</b><br><sub>Her olay için ayrı ayrı</sub></td>
     <td align="center"><img src="img/tr/main-dark.png" alt="Karanlık modda ana ekran"><br><b>Karanlık mod</b><br><sub>Telefonunuza uyar</sub></td>
   </tr>
+  <tr>
+    <td></td>
+    <td align="center"><img src="img/tr/remote.png" alt="Başka telefona konum, siren, kilit, fotoğraf ve diğer komutlar için düğmeler"><br><b>Uzaktan kumanda</b><br><sub>Komut yazmak yerine düğmeler</sub></td>
+    <td></td>
+  </tr>
 </table>
 
 ## Özellikler
@@ -52,6 +58,8 @@ PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yard�
 
 **Ayrıca**
 
+- **Uzaktan kumanda:** ikinci telefonunuzda SMS’i hazırlayan düğmeler. Orada kurulum ve izin gerekmez
+- PIN yerine, doğrulama uygulamalarındaki gibi **tek kullanımlık kodlar**
 - En fazla üç güvenilir numara, ülke kodu otomatik eklenir
 - Her olay için SMS, bot, ikisi birden veya hiçbiri seçilebilir
 - Olaylar ve fotoğraflar 30 gün şifreli saklanır, geçmiş CSV olarak dışa aktarılabilir
@@ -67,7 +75,7 @@ PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yard�
 > [!TIP]
 > **Samsung:** PhoneGuard'ı *Ayarlar → Pil → Arka plan kullanım sınırları → Asla uykuya geçmeyen uygulamalar* listesine de ekleyin. Aksi hâlde One UI uygulamayı bir süre sonra durdurabilir.
 
-**Güncelleme:** Yeni sürümü eskisinin üzerine kurun. Ayarlarınız korunur.
+**Güncelleme:** Yeni sürümü eskisinin üzerine kurun. Ayarlarınız korunur. Yeni sürümlerden [Obtainium](https://obtainium.imranr.dev) ile haberdar olabilirsiniz: oraya `https://github.com/l1ve709/PhoneGuard` adresini ekleyin.
 
 ### Google Play Protect kurulumu engellerse
 
@@ -118,6 +126,16 @@ SMS komutuyla çekilen fotoğraflar telefonda kalır. Başka yerden görmek içi
 Telefonun dili ne olursa olsun bunlar da çalışır: `locate`, `track`, `untrack`, `alarm`, `stop`, `photo`, `lock`, `ring`, `info`, `hide`, `show`, `wipe`.
 </details>
 
+## Tek kullanımlık kodlar
+
+PIN içeren bir SMS başkaları tarafından okunabilir ve PIN'i bilen biri telefonunuzu sıfırlayabilir. Tek kullanımlık kodlarda her mesaj, yalnızca bir kez çalışan 6 haneli bir kod içerir.
+
+1. Korumak istediğiniz telefonda **Tek kullanımlık kodlar** ekranını açıp anahtar oluşturun.
+2. İkinci telefonunuzda **Başka telefonu yönet** ekranını açıp anahtarı okutun. Herhangi bir doğrulama (authenticator) uygulaması da olur: PIN yerine oradaki kodu yazın, örneğin `739201 konum`.
+3. Bir komut gönderin veya bir kodu deneyin. Ardından **SMS ile yalnızca tek kullanımlık kod kabul et** seçeneğini açabilirsiniz.
+
+Anahtarı **ikinci bir cihazda** saklayın. Kodlar yalnızca kaybolan telefondaysa onunla birlikte kaybolur. İki telefonun da saati doğru olmalıdır. Kodlar yaklaşık beş dakika geçerlidir, geç ulaşan mesajlarda şebekenin zaman damgası kullanılır.
+
 ## Discord ve Telegram
 
 Kendi botunuzu bağlayarak uyarıları **ve fotoğrafları** alabilir, özel mesajla komut gönderebilirsiniz. İkisi de isteğe bağlıdır. Uygulama, *Bağlantılar* ekranında her adımı açıklar.
@@ -140,7 +158,8 @@ Bu sınırları uygulamaya ihtiyacınız olmadan önce bilmeniz iyi olur:
 - **Yeniden başlatmadan sonra fotoğraf**, Android 11 ve sonrasında PhoneGuard bir kez açılana kadar çekilemez. Kameranın hazır olup olmadığını `bilgi` komutu söyler.
 - **Ekran şifresini** uygulamalar değiştiremez.
 - **Kapalı bir telefona** hiçbir uygulama ulaşamaz.
-- **SMS şifreli değildir** ve her komut PIN'inizi içerir. Başka yerde kullanmadığınız bir PIN seçin ve *Yalnızca güvenilir numaralardan komut kabul et* seçeneğini açın.
+- **SMS şifreli değildir**, PIN içeren bir komut okunup yeniden gönderilebilir. [Tek kullanımlık kod](#tek-kullanımlık-kodlar) kullanın veya en azından başka yerde kullanmadığınız bir PIN seçin.
+- **Konumu açmaya** sıradan uygulamaların izni yoktur. Bunun için [bilgisayarla yapılan bir yol](#konumu-geri-açabilir-mi) var.
 
 ## İzinler
 
@@ -152,6 +171,7 @@ Bu sınırları uygulamaya ihtiyacınız olmadan önce bilmeniz iyi olur:
 | Telefon | SIM kartın değiştiğini anlamak için. PhoneGuard arama yapmaz |
 | Cihaz yöneticisi | Telefonu kilitlemek, sıfırlamak ve hatalı kilit açmaları fark etmek için |
 | İnternet | Yalnızca kendi Discord veya Telegram botunuz için |
+| Güvenli ayarları değiştirme | İsteğe bağlı, yalnızca konumu geri açmak için. Android bunu kendiliğinden vermez |
 
 Verilerinizin nasıl korunduğu: [SECURITY.md](../SECURITY.md) (İngilizce)
 
@@ -163,6 +183,16 @@ Verilerinizin nasıl korunduğu: [SECURITY.md](../SECURITY.md) (İngilizce)
 
 Hiçbir uygulama tuşlarla yeniden başlatmayı engelleyemez. PhoneGuard kendiliğinden yeniden çalışır ve SIM kartı kontrol eder. Yeniden başlatma ve kapanmayı da bildirebilir. Bunun SMS'i varsayılan olarak kapalıdır, *Bildirim ayarları*'ndan açabilirsiniz.
 </details>
+
+### Konumu geri açabilir mi?
+
+Evet, bir kez bilgisayardan [adb](https://developer.android.com/tools/releases/platform-tools) ile izin verirseniz:
+
+```bash
+adb shell pm grant com.ediz.koruma android.permission.WRITE_SECURE_SETTINGS
+```
+
+Hırsız konumu kapattıysa `konum` ve `takip` komutları onu yeniden açar. Bu adımı yapmazsanız PhoneGuard size konumun kapalı olduğunu bildirir.
 
 <details>
 <summary><b>Güvenli Mod engellenebilir mi?</b></summary>

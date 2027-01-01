@@ -1,0 +1,26 @@
+PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yardım eder. Başka bir telefondan SMS gönderin: konumunu bildirir, siren çalar, fotoğraf çeker, kendini kilitler veya verilerini siler.
+
+Hesap, sunucu ve abonelik yoktur: telefonlarınız SMS ile doğrudan haberleşir.
+
+Komutunuzla:
+- Harita bağlantısı olarak konum, tek sefer veya düzenli aralıklarla
+- Sessiz modda bile çalan siren
+- Ön kamerayla fotoğraf
+- Ekranı kilitleme veya bütün verileri silme
+
+Kendiliğinden:
+- Yeni SIM kart takılınca uyarı
+- Tekrarlanan hatalı kilit açma veya yanlış PIN'den sonra fotoğraf
+- Telefon şarjdan çekilince veya hareket edince siren (isteğe bağlı)
+- Pil azalınca ve yönetici yetkisi kaldırılmak istenince uyarı
+
+Güvenlik:
+- Doğrulama uygulamalarındaki gibi tek kullanımlık kodlar: mesajı okuyan kişi onu yeniden kullanamaz
+- Güvenilir numaralar, PIN tahminine karşı sınırlar, şifreli geçmiş ve fotoğraflar
+- Reklam ve takip yok
+
+İkinci telefonunuzda PhoneGuard'ı düğmeli bir uzaktan kumanda olarak kullanabilirsiniz. İsterseniz kendi Discord veya Telegram botunuzu da bağlayabilirsiniz, internet yalnızca bunun için gerekir.
+
+Sınırlar: kapalı bir telefona ulaşılamaz. Yeniden başlatmadan sonra komutlar, ekran kilidi ilk kez açılınca çalışır.
+
+PhoneGuard'ı yalnızca size ait olan veya korumak için açık izin aldığınız cihazlarda kullanın.

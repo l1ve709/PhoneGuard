@@ -100,7 +100,7 @@ for (const [lang, t] of Object.entries(T)) {
     <h1>${t.title}</h1><p>${t.sub}</p><div class="tags">${t.tags.map(x => `<span>${x}</span>`).join('')}</div></div>
     ${phone(shot(lang, 'main'), 'one')}${phone(chat(t), 'two')}</div>`);
   render(`${lang}/sms.png`, 400, 817, 1.5, phone(chat(t)));
-  for (const name of ['wizard', 'main', 'main-dark', 'notifications', 'siren']) {
+  for (const name of ['wizard', 'main', 'main-dark', 'notifications', 'siren', 'remote']) {
     render(`${lang}/${name}.png`, 400, 817, 1.5, phone(shot(lang, name)));
   }
 }

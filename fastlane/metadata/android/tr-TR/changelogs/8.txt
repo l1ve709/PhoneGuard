@@ -1,0 +1,4 @@
+- Tek kullanımlık kodlar: başkasının okuduğu bir SMS yeniden kullanılamaz
+- Uzaktan kumanda: ikinci telefonunuzda komut yazmak yerine düğmeler
+- "konum" komutu, adb ile bir kez izin verirseniz konumu geri açabilir
+- Konum kapalıysa bunu açıkça bildirir

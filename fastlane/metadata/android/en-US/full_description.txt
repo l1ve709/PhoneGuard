@@ -1,0 +1,26 @@
+PhoneGuard helps you find and protect a lost or stolen phone. Text it from any other phone, even one without internet, and it replies with its location, sounds a siren, takes a photo, locks itself or erases its data.
+
+There is no account, no server and no subscription: your phones talk to each other directly by SMS.
+
+On your command:
+- Location as a map link, once or at regular intervals
+- Siren, even in silent mode
+- Front-camera photo
+- Lock the screen or erase all data
+
+By itself:
+- Alert when a new SIM card is inserted
+- Photo after repeated failed unlocks or wrong PINs
+- Siren when the phone is unplugged or moved (optional)
+- Alerts for low battery and attempts to remove its admin rights
+
+Security:
+- One-time codes, as in authenticator apps: a message that someone else has read cannot be used again
+- Trusted numbers, limits against guessed PINs, encrypted history and photos
+- No ads, no trackers
+
+Your second phone can use PhoneGuard as a remote control with buttons instead of commands. If you like, you can also connect your own Discord or Telegram bot; only this needs internet access.
+
+Limits: a phone that is switched off cannot be reached, and after a restart commands work once the screen has been unlocked for the first time.
+
+Use PhoneGuard only on devices that you own or have explicit permission to protect.

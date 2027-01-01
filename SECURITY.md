@@ -4,6 +4,7 @@
 
 | Version | Supported |
 |---------|-----------|
+| 3.0.x   | ✅        |
 | 2.1.x   | ✅        |
 | 2.0.x   | ✅        |
 | 1.2.1   | ✅        |
@@ -19,10 +20,14 @@ Open a private [security advisory](https://github.com/l1ve709/PhoneGuard/securit
 
 - The PIN is stored only as a salted PBKDF2 hash.
 - Incidents, photos and the bot tokens are encrypted with AES-256-GCM; the key is kept in the Android Keystore. Reports made after a reboot, before the first unlock, are kept unencrypted in the app's private storage until the key becomes available.
+- Keys for one-time codes are encrypted in the same way.
 - Trusted numbers and settings are kept in the app's private storage.
 - Five wrong PINs by SMS block a sender for 15 minutes. Three wrong PINs in the app pause input for a minute.
 - Discord and Telegram commands are accepted only from the configured user ID. Anyone who can use that account can locate the phone or start the siren; stopping the siren, hiding the app and wiping also need the PIN.
-- SMS commands carry the PIN in plain text, and sender numbers can be forged. There is no protection against someone who can read a command SMS and send it again.
+- SMS is not encrypted, and sender numbers can be forged. Someone who reads a command with your PIN can send commands too.
+- One-time codes (TOTP, RFC 6238) prevent that once *Accept only one-time codes by SMS* is on: each code works once, for about five minutes. Someone who can stop an SMS before it arrives could still use its code themselves within that time.
+- About 20 codes are valid at any moment. Wrong codes and PINs from numbers that are not trusted are therefore limited to 60 a day in total.
+- Anyone who can open *Control another phone* on your second phone can send commands if a key is saved there. If you set a PhoneGuard PIN on that phone, it protects this screen.
 
 ## Responsible use
 

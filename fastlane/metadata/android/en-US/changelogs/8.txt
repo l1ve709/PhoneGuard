@@ -1,0 +1,4 @@
+- One-time codes: an SMS that someone else has read cannot be used again
+- Remote control: buttons for your second phone instead of typed commands
+- "locate" can switch location back on, if you allow it once with adb
+- Says clearly when location is switched off
