@@ -30,7 +30,7 @@ PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yard�
 <table>
   <tr>
     <td align="center" width="33%"><img src="img/tr/sms.png" alt="konum, alarm, kilit ve foto komutlarını ve yanıtlarını gösteren SMS konuşması"><br><b>SMS ile yönetin</b><br><sub>Örnek konuşma</sub></td>
-    <td align="center" width="33%"><img src="img/tr/siren.png" alt="PIN isteyen kırmızı, tam ekran siren"><br><b>Siren</b><br><sub>Yalnızca PIN ile durur</sub></td>
+    <td align="center" width="33%"><img src="img/tr/siren.png" alt="PIN isteyen kırmızı, tam ekran siren"><br><b>Siren</b><br><sub>PIN ile durdurulur</sub></td>
     <td align="center" width="33%"><img src="img/tr/main.png" alt="Bütün koruma satırları işaretli ana ekran"><br><b>Durum tek bakışta</b><br><sub>Eksik satıra dokunup düzeltin</sub></td>
   </tr>
   <tr>

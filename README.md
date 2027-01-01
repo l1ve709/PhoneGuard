@@ -30,7 +30,7 @@ PhoneGuard helps you find and protect a lost or stolen phone. Text it from any o
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/img/en/sms.png" alt="Text messages with the commands locate, alarm, lock and photo, and the replies"><br><b>Control it by SMS</b><br><sub>Example conversation</sub></td>
-    <td align="center" width="33%"><img src="docs/img/en/siren.png" alt="Red full-screen siren that asks for the PIN"><br><b>Siren</b><br><sub>Stops only with your PIN</sub></td>
+    <td align="center" width="33%"><img src="docs/img/en/siren.png" alt="Red full-screen siren that asks for the PIN"><br><b>Siren</b><br><sub>Stop it with your PIN</sub></td>
     <td align="center" width="33%"><img src="docs/img/en/main.png" alt="Main screen with every protection item ticked"><br><b>Status at a glance</b><br><sub>Tap a line to fix it</sub></td>
   </tr>
   <tr>
