@@ -4,6 +4,7 @@
 
 | Version | Supported |
 |---------|-----------|
+| 2.1.x   | ✅        |
 | 2.0.x   | ✅        |
 | 1.2.1   | ✅        |
 | < 1.2.1 | ❌ (cannot be installed) |

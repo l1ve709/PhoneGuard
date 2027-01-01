@@ -43,18 +43,19 @@ final class EventLog {
 
     private static boolean unlocked(Context c) { return c.getSystemService(UserManager.class).isUserUnlocked(); }
 
-    static synchronized void add(Context c, String text, byte[] jpeg) {
+    /** chats: whether the connected bots should get it. */
+    static synchronized void add(Context c, String text, byte[] jpeg, boolean chats) {
         try {
             if (!unlocked(c)) {
                 // The encryption key is unavailable until the first unlock after a reboot
                 String s = Prefs.getString(c, PENDING);
                 JSONArray a = s.isEmpty() ? new JSONArray() : new JSONArray(s);
-                a.put(new JSONObject().put("t", System.currentTimeMillis()).put("x", text));
+                a.put(new JSONObject().put("t", System.currentTimeMillis()).put("x", text).put("q", !chats));
                 Prefs.setString(c, PENDING, a.toString());
                 return;
             }
             flushPending(c);
-            store(c, System.currentTimeMillis(), text, jpeg);
+            store(c, System.currentTimeMillis(), text, jpeg, chats);
         } catch (Exception e) {
             Log.w(TAG, "Could not record event", e);
         }
@@ -64,16 +65,20 @@ final class EventLog {
         String s = Prefs.getString(c, PENDING);
         if (s.isEmpty()) return;
         JSONArray a = new JSONArray(s);
-        for (int i = 0; i < a.length(); i++) store(c, a.getJSONObject(i).getLong("t"), a.getJSONObject(i).getString("x"), null);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject j = a.getJSONObject(i);
+            store(c, j.getLong("t"), j.getString("x"), null, !j.optBoolean("q"));
+        }
         Prefs.setString(c, PENDING, "");
     }
 
-    private static void store(Context c, long time, String text, byte[] jpeg) throws Exception {
+    private static void store(Context c, long time, String text, byte[] jpeg, boolean chats) throws Exception {
         Event e = new Event();
         e.id = time;
         while (file(c, e.id).exists()) e.id++;
         e.text = text;
         e.photo = jpeg != null;
+        if (!chats) for (Chat chat : Chat.ALL) e.delivered.add(chat.id); // nothing left to deliver
         if (jpeg != null) write(photoFile(c, e.id), Crypto.encrypt(jpeg));
         save(c, e);
     }

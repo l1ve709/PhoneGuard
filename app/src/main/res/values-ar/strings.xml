@@ -44,7 +44,6 @@
     <string name="photo_saved">📸 التُقطت صورة وحُفظت مشفّرة على الهاتف.</string>
     <string name="photo_failed">📸 تعذر التقاط الصورة.</string>
     <string name="sms_shutdown">⚠️ PhoneGuard: يتم إيقاف تشغيل هذا الهاتف!\nآخر موقع: %s</string>
-    <string name="lbl_reboot_alert">تنبيه SMS عند إيقاف الهاتف أو إعادة تشغيله</string>
     <string name="err_setup_first">احفظ أولًا رمزًا ورقمًا موثوقًا</string>
     <string name="state_ok">تم إعداد الحماية بالكامل</string>
     <string name="state_todo">الخطوات المتبقية: %d</string>
@@ -55,7 +54,6 @@
     <string name="sec_events">الأحداث والاختبارات</string>
     <string name="sec_telegram">تيليجرام (اختياري)</string>
     <string name="sec_help">أوامر SMS</string>
-    <string name="sw_low">إرسال الموقع عند انخفاض البطارية</string>
     <string name="sw_unlock">تنبيه وصورة بعد 3 محاولات فاشلة لفتح الشاشة</string>
     <string name="sw_trusted">قبول الأوامر من الأرقام الموثوقة فقط</string>
     <string name="arm_hint">يطلق صفارة الإنذار ويرسل تنبيهًا. إيقاف الصفارة بالرمز يعطّل هذا الوضع.</string>
@@ -149,4 +147,23 @@
     <string name="chat_help">الأوامر: locate, track 15, untrack, alarm, lock, photo, info, show, ring\nمع كتابة رمزك أولًا: stop, hide, wipe</string>
     <string name="chat_needs_pin">🔒 يتطلب هذا الأمر كتابة رمزك أولًا، مثل 482913 stop</string>
     <string name="chat_blocked">🔒 رموز خاطئة كثيرة. حاول مجددًا بعد 15 دقيقة.</string>
+    <string name="btn_alerts">إعدادات التنبيهات</string>
+    <string name="sec_sms">الرسائل القصيرة</string>
+    <string name="sw_sms">إرسال التنبيهات التلقائية عبر SMS</string>
+    <string name="sw_sms_location">إرسال الموقع أيضًا (رسالة ثانية)</string>
+    <string name="alerts_intro">قد يحتسب مشغّل الشبكة رسومًا على كل رسالة. تُرسل دائمًا الردود على أوامرك، ويُحفظ كل حدث في السجل.</string>
+    <string name="sec_which">الأحداث المراد الإبلاغ عنها</string>
+    <string name="alerts_no_bot">إذا ربطت ديسكورد أو تيليجرام، يمكنك هنا اختيار ما يستلمه البوت.</string>
+    <string name="ch_sms">SMS</string>
+    <string name="ch_bot">بوت</string>
+    <string name="al_sim">شريحة SIM جديدة</string>
+    <string name="al_sim_removed">إزالة شريحة SIM</string>
+    <string name="al_unlock">محاولات فاشلة لفتح الشاشة</string>
+    <string name="al_wrong_pin">رمز PhoneGuard خاطئ</string>
+    <string name="al_admin_off">محاولة إيقاف مسؤول الجهاز</string>
+    <string name="al_charger">إنذار الشاحن</string>
+    <string name="al_motion">إنذار الحركة</string>
+    <string name="al_low_battery">انخفاض البطارية</string>
+    <string name="al_shutdown">إيقاف تشغيل الهاتف</string>
+    <string name="al_reboot">إعادة تشغيل الهاتف</string>
 </resources>

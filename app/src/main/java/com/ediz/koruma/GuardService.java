@@ -62,7 +62,7 @@ public class GuardService extends Service implements SensorEventListener {
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable sirenTimeout = () -> Siren.stop(this);
-    private final Runnable chargerAlarm = () -> tripped(R.string.evt_charger);
+    private final Runnable chargerAlarm = () -> tripped(AlertType.CHARGER, R.string.evt_charger);
     private SubscriptionManager.OnSubscriptionsChangedListener simListener;
     private MotionDetector motion;
     private PowerManager.WakeLock motionLock;
@@ -70,7 +70,8 @@ public class GuardService extends Service implements SensorEventListener {
     private boolean polling;
     private boolean simSeen;
     private final Runnable chatPoll = this::pollChats;
-    private final Runnable simRemoved = () -> Alerts.record(this, getString(R.string.alert_fmt, getString(R.string.evt_sim_removed)), null);
+    private final Runnable simRemoved = () -> Alerts.raise(this, AlertType.SIM_REMOVED,
+            getString(R.string.alert_fmt, getString(R.string.evt_sim_removed)));
 
     static boolean isRunning() { return instance != null; }
 
@@ -150,16 +151,15 @@ public class GuardService extends Service implements SensorEventListener {
         switch (action) {
             case REBOOTED:
                 refresh();
-                if (Prefs.on(this, Prefs.REBOOT_ALERT)) locateAlert(getString(R.string.evt_reboot));
+                locateAlert(AlertType.REBOOT, getString(R.string.evt_reboot));
                 break;
             case LOCATE: locateReply(arg); break;
-            case LOCATE_ALERT: locateAlert(arg); break;
+            case LOCATE_ALERT: reported(arg); break;
             case SIREN: startSiren(); break;
             case SIREN_STOP: stopSiren(); break;
-            case PHOTO: photo(arg); break;
+            case PHOTO: photo(arg, null); break;
             case INTRUDER:
-                locateAlert(arg);
-                photo(null);
+                photo(null, reported(arg));
                 break;
             case TRACK: startTracking(arg); break;
             case UNTRACK: Prefs.setInt(this, "track_left", 0); scheduleTrack(); break;
@@ -187,13 +187,11 @@ public class GuardService extends Service implements SensorEventListener {
         public void onReceive(Context c, Intent i) {
             switch (String.valueOf(i.getAction())) {
                 case Intent.ACTION_SHUTDOWN:
-                    if (Prefs.on(c, Prefs.REBOOT_ALERT)) {
-                        Alerts.raise(c, getString(R.string.sms_shutdown,
-                                LocationHelper.lastKnownLink(c, getString(R.string.word_unknown))));
-                    }
+                    Alerts.raise(c, AlertType.SHUTDOWN, getString(R.string.sms_shutdown,
+                            LocationHelper.lastKnownLink(c, getString(R.string.word_unknown))));
                     break;
                 case Intent.ACTION_BATTERY_LOW:
-                    if (Prefs.on(c, Prefs.LOW_BATTERY)) locateAlert(getString(R.string.evt_low_battery));
+                    locateAlert(AlertType.LOW_BATTERY, getString(R.string.evt_low_battery));
                     break;
                 case Intent.ACTION_POWER_DISCONNECTED:
                     // Five seconds for the owner to plug it back in
@@ -225,7 +223,7 @@ public class GuardService extends Service implements SensorEventListener {
 
     private void checkSim() {
         String carrier = SimMonitor.findNew(this);
-        if (carrier != null) locateAlert(getString(R.string.evt_sim, carrier));
+        if (carrier != null) locateAlert(AlertType.SIM, getString(R.string.evt_sim, carrier));
         // Without a SIM card no SMS can be sent, but the chats may still be reachable over Wi-Fi
         main.removeCallbacks(simRemoved);
         if (SimMonitor.present(this)) simSeen = true;
@@ -297,14 +295,22 @@ public class GuardService extends Service implements SensorEventListener {
             String text = getString(R.string.sms_locate_cmd, link, now());
             // Chats get every recorded event anyway
             if (!Commands.isChat(to)) SmsSender.send(this, to, text);
-            Alerts.record(this, text, null);
+            Alerts.record(this, text, null, true);
         });
     }
 
     /** Sends the alert at once and the position as soon as there is one. */
-    private void locateAlert(String what) {
-        Alerts.raise(this, getString(R.string.alert_fmt, what));
-        withLocation(link -> Alerts.raise(this, getString(R.string.sms_locate_cmd, link, now())));
+    private void locateAlert(AlertType type, String what) {
+        Alerts.raise(this, type, getString(R.string.alert_fmt, what));
+        withLocation(link -> Alerts.position(this, type, getString(R.string.sms_locate_cmd, link, now())));
+    }
+
+    /** arg: the {@link AlertType}, a space and the text. */
+    private AlertType reported(String arg) {
+        int space = arg.indexOf(' ');
+        AlertType type = AlertType.valueOf(arg.substring(0, space));
+        locateAlert(type, arg.substring(space + 1));
+        return type;
     }
 
     /** arg: minutes, a space and the number to report to. */
@@ -353,17 +359,17 @@ public class GuardService extends Service implements SensorEventListener {
         updateMotion();
     }
 
-    private void tripped(int what) {
+    private void tripped(AlertType type, int what) {
         startSiren();
         Prefs.set(this, Prefs.ARM_CHARGER, false);
         Prefs.set(this, Prefs.ARM_MOTION, false);
         updateMotion();
-        locateAlert(getString(what));
-        photo(null);
+        locateAlert(type, getString(what));
+        photo(null, type);
     }
 
-    /** Takes a photo and, if a number is given, reports the result to it. */
-    private void photo(String replyTo) {
+    /** Takes a photo for an alert, or on command (no type). If a number is given, reports the result to it. */
+    private void photo(String replyTo, AlertType type) {
         new Thread(() -> {
             String text;
             byte[] jpeg = null;
@@ -374,7 +380,7 @@ public class GuardService extends Service implements SensorEventListener {
                 Log.w(TAG, "Photo failed", e);
                 text = getString(cameraReady ? R.string.photo_failed : R.string.photo_not_ready);
             }
-            Alerts.record(this, text, jpeg);
+            Alerts.record(this, text, jpeg, type == null || type.chat(this));
             if (replyTo != null && !Commands.isChat(replyTo)) SmsSender.send(this, replyTo, text);
         }).start();
     }
@@ -401,7 +407,7 @@ public class GuardService extends Service implements SensorEventListener {
     @Override
     public void onSensorChanged(SensorEvent e) {
         if (motion != null && motion.sample(e.values[0], e.values[1], e.values[2], SystemClock.elapsedRealtime())) {
-            tripped(R.string.evt_motion);
+            tripped(AlertType.MOTION, R.string.evt_motion);
         }
     }
 

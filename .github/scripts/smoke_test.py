@@ -102,6 +102,23 @@ def open_app():
         time.sleep(2)
 
 
+def tap_described(text):
+    for _ in range(8):
+        for n in nodes():
+            if n.get("content-desc") == text:
+                x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+                if y2 - y1 > 20:
+                    shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+                    time.sleep(1)
+                    return n
+        shell(f"input swipe {W // 2} {H * 7 // 10} {W // 2} {H * 4 // 10} 300")
+    raise AssertionError(f"not found: {text}")
+
+
+def sent():
+    return shell("content query --uri content://sms/sent --projection body", check=False)
+
+
 def home():
     shell("input keyevent HOME")
     time.sleep(2)
@@ -256,6 +273,23 @@ def commands():
     assert "Photo taken" in text, "no photo in the history"
     assert "maps.google.com" in text, "no position in the history"
 
+    step("low battery is reported by SMS, the charger alarm no longer after switching it off")
+    shell("dumpsys battery unplug; dumpsys battery set level 50")
+    time.sleep(2)
+    shell("dumpsys battery set level 5")
+    wait("low battery SMS", lambda: "battery is low" in sent())
+    shell("dumpsys battery reset")
+    open_app()
+    tap("btnAlerts")
+    time.sleep(1)
+    adb_png("4-notification-settings")
+    box = tap_described("SMS: Charger alarm")
+    assert box.get("checked") == "true", "charger alarm was not reported by default"
+    box = tap_described("SMS: Phone was restarted")
+    assert box.get("checked") == "false", "restarts are reported by default"
+    tap_described("SMS: Phone was restarted")
+    shell("input keyevent BACK")
+
     step("charger alarm")
     open_app()
     tap("swCharger")
@@ -266,6 +300,8 @@ def commands():
     wait("siren off", lambda: not siren())
     wait("siren screen closed", lambda: not siren_screen())
     shell("dumpsys battery reset")
+    assert "charger was unplugged" in history(), "charger alarm missing in the history"
+    assert "charger was unplugged" not in sent(), "SMS sent although it was switched off"
 
     step("remote lock")
     # Locking right after a siren used to turn the screen back on now and then
@@ -304,7 +340,8 @@ def reboot_and_wipe(api):
     time.sleep(30)
     text = history()
     print(text)
-    assert "restarted" in text, "reboot was not reported"
+    assert "restarted" in text, "reboot was not recorded"
+    assert "restarted" not in sent(), "a restart cost an SMS"
     assert not crashes(), crashes()
     save_log("logcat")
 

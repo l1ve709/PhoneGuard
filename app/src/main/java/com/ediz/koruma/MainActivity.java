@@ -50,10 +50,10 @@ public class MainActivity extends BaseActivity {
         findViewById(R.id.btnContinue).setOnClickListener(v -> startActivity(new Intent(this, SetupActivity.class)));
         findViewById(R.id.btnConnections).setOnClickListener(v -> ifReady(
                 () -> startActivity(new Intent(this, ConnectionsActivity.class))));
+        findViewById(R.id.btnAlerts).setOnClickListener(v -> ifReady(
+                () -> startActivity(new Intent(this, AlertSettingsActivity.class))));
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
 
-        toggle(R.id.swReboot, Prefs.REBOOT_ALERT);
-        toggle(R.id.swLow, Prefs.LOW_BATTERY);
         toggle(R.id.swUnlock, Prefs.UNLOCK_WATCH);
         toggle(R.id.swTrusted, Prefs.TRUSTED_ONLY);
         toggle(R.id.swCharger, Prefs.ARM_CHARGER);
@@ -61,7 +61,7 @@ public class MainActivity extends BaseActivity {
 
         findViewById(R.id.btnEvents).setOnClickListener(v -> startActivity(new Intent(this, EventsActivity.class)));
         findViewById(R.id.btnTestSms).setOnClickListener(v -> ifReady(() -> {
-            Alerts.raise(this, getString(R.string.test_msg));
+            Alerts.test(this, getString(R.string.test_msg));
             toast(R.string.test_sent);
         }));
         findViewById(R.id.btnTestPhoto).setOnClickListener(v -> ifReady(() -> {
@@ -191,8 +191,6 @@ public class MainActivity extends BaseActivity {
     // --- status and set-up steps ---------------------------------------------------------------
 
     private void refresh() {
-        ((MaterialSwitch) findViewById(R.id.swReboot)).setChecked(Prefs.on(this, Prefs.REBOOT_ALERT));
-        ((MaterialSwitch) findViewById(R.id.swLow)).setChecked(Prefs.on(this, Prefs.LOW_BATTERY));
         ((MaterialSwitch) findViewById(R.id.swUnlock)).setChecked(Prefs.on(this, Prefs.UNLOCK_WATCH));
         ((MaterialSwitch) findViewById(R.id.swTrusted)).setChecked(Prefs.on(this, Prefs.TRUSTED_ONLY));
         ((MaterialSwitch) findViewById(R.id.swCharger)).setChecked(Prefs.on(this, Prefs.ARM_CHARGER));

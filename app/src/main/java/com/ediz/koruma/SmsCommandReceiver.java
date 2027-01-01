@@ -47,7 +47,8 @@ public class SmsCommandReceiver extends BroadcastReceiver {
             if (cmd.action == CommandParser.Action.UNKNOWN) return;
             OVERALL.fail(EVERYONE, now);
             if (PER_SENDER.fail(from, now) == 3) {
-                GuardService.run(c, GuardService.LOCATE_ALERT, c.getString(R.string.evt_wrong_sms, from));
+                GuardService.run(c, GuardService.LOCATE_ALERT,
+                        AlertType.WRONG_PIN + " " + c.getString(R.string.evt_wrong_sms, from));
             }
             return;
         }

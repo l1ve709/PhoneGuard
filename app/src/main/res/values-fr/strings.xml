@@ -44,7 +44,6 @@
     <string name="photo_saved">📸 Photo prise et enregistrée chiffrée sur le téléphone.</string>
     <string name="photo_failed">📸 La photo n’a pas pu être prise.</string>
     <string name="sms_shutdown">⚠️ PhoneGuard : ce téléphone est en cours d\u2019extinction !\nDernière position : %s</string>
-    <string name="lbl_reboot_alert">Alerte SMS lorsque le téléphone est éteint ou redémarré</string>
     <string name="err_setup_first">Enregistrez d’abord un PIN et un numéro de confiance</string>
     <string name="state_ok">La protection est entièrement configurée</string>
     <string name="state_todo">Étapes restantes : %d</string>
@@ -55,7 +54,6 @@
     <string name="sec_events">Incidents et tests</string>
     <string name="sec_telegram">Telegram (facultatif)</string>
     <string name="sec_help">Commandes SMS</string>
-    <string name="sw_low">Envoyer la position si la batterie est faible</string>
     <string name="sw_unlock">Alerte et photo après 3 échecs de déverrouillage</string>
     <string name="sw_trusted">N’accepter que les commandes des numéros de confiance</string>
     <string name="arm_hint">Déclenche la sirène et envoie une alerte. Arrêter la sirène avec le PIN désactive ce mode.</string>
@@ -149,4 +147,23 @@
     <string name="chat_help">Commandes : locate, track 15, untrack, alarm, lock, photo, info, show, ring\nPrécédées de votre PIN : stop, hide, wipe</string>
     <string name="chat_needs_pin">🔒 Cette commande doit être précédée de votre PIN, p. ex. 482913 stop</string>
     <string name="chat_blocked">🔒 Trop de PIN incorrects. Réessayez dans 15 minutes.</string>
+    <string name="btn_alerts">Réglages des alertes</string>
+    <string name="sec_sms">SMS</string>
+    <string name="sw_sms">Envoyer les alertes automatiques par SMS</string>
+    <string name="sw_sms_location">Envoyer aussi la position (second SMS)</string>
+    <string name="alerts_intro">Votre opérateur peut facturer chaque SMS. Les réponses à vos commandes sont toujours envoyées et chaque événement reste dans l’historique.</string>
+    <string name="sec_which">Événements à signaler</string>
+    <string name="alerts_no_bot">Si vous connectez Discord ou Telegram, vous pourrez choisir ici ce que le bot reçoit.</string>
+    <string name="ch_sms">SMS</string>
+    <string name="ch_bot">Bot</string>
+    <string name="al_sim">Nouvelle carte SIM</string>
+    <string name="al_sim_removed">Carte SIM retirée</string>
+    <string name="al_unlock">Échecs de déverrouillage</string>
+    <string name="al_wrong_pin">PIN PhoneGuard incorrect</string>
+    <string name="al_admin_off">Tentative de désactiver l’administrateur</string>
+    <string name="al_charger">Alarme du chargeur</string>
+    <string name="al_motion">Alarme de mouvement</string>
+    <string name="al_low_battery">Batterie faible</string>
+    <string name="al_shutdown">Le téléphone s’éteint</string>
+    <string name="al_reboot">Le téléphone a redémarré</string>
 </resources>
