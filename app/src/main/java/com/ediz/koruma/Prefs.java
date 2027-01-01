@@ -62,6 +62,9 @@ public class Prefs {
     public static final String LOW_BATTERY = "low_battery";
     public static final String UNLOCK_WATCH = "unlock_watch";
     public static final String TRUSTED_ONLY = "trusted_only";
+    /** Accept only one-time codes by SMS, no longer the PIN. Possible once a code has been checked. */
+    static final String CODES_ONLY = "codes_only";
+    static final String CODES_CHECKED = "codes_checked";
     public static final String CHAT_COMMANDS = "chat_commands";
     public static final String ARM_CHARGER = "arm_charger";
     public static final String ARM_MOTION = "arm_motion";
