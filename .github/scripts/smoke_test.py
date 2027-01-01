@@ -223,7 +223,7 @@ def screenshots(apk, lang):
         shell("settings put global sysui_demo_allowed 1")
         demo = "am broadcast -a com.android.systemui.demo -e command"
         shell(f"{demo} enter; {demo} clock -e hhmm 0941; {demo} notifications -e visible false; "
-              f"{demo} battery -e level 100 -e plugged false; {demo} network -e wifi show -e level 4; "
+              f"{demo} battery -e level 100 -e plugged false; "
               f"{demo} network -e mobile show -e datatype none -e level 4")
         time.sleep(2)
 
@@ -233,7 +233,6 @@ def screenshots(apk, lang):
 
     print(adb("install", apk, timeout=180))
     shell(f"cmd locale set-app-locales {PKG} --user 0 --locales {lang}")
-    adb("emu", "geo", "fix", "28.9784", "41.0082")
     clean_status_bar()
     open_app()
     fill("etPin", PIN)
@@ -251,31 +250,24 @@ def screenshots(apk, lang):
     time.sleep(2)
     adb_png("main")
 
-    home()
-    shell("dumpsys battery unplug; dumpsys battery set level 50")
-    time.sleep(2)
-    shell("dumpsys battery set level 12")
-    time.sleep(8)
-    shell("dumpsys battery reset")
-    sms(OWNER, f"{PIN} photo")
-    time.sleep(12)
-    sms(OWNER, f"{PIN} locate")
-    time.sleep(30)
-    clean_status_bar()
-    open_app()
-    for button, name in (("btnEvents", "history"), ("btnAlerts", "notifications"), ("btnConnections", "connections")):
+    # The incident history is missing here because Android blocks pictures of it
+    for button, name in (("btnAlerts", "notifications"), ("btnConnections", "connections")):
         tap(button)
         time.sleep(3)
         adb_png(name)
         shell("input keyevent BACK")
         time.sleep(1)
-    tap("btnTestSiren")
-    wait("siren screen", siren_screen)
-    time.sleep(8)  # until the notification banner is gone
+    home()
+    shell("input keyevent SLEEP")
+    time.sleep(3)
+    sms(OWNER, f"{PIN} alarm")
+    wait("siren screen", lambda: siren_screen() and not asleep())
+    time.sleep(4)
     adb_png("siren")
     sms(OWNER, f"{PIN} stop")
     wait("siren off", lambda: not siren())
-    shell("cmd uimode night yes")
+    shell("input keyevent WAKEUP; wm dismiss-keyguard; cmd uimode night yes")
+    clean_status_bar()
     restart()
     time.sleep(2)
     adb_png("main-dark")
