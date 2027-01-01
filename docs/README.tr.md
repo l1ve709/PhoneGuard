@@ -28,6 +28,7 @@ SMS komutları **her dilde çalışır**: hem İngilizce (`locate`, `alarm`, `st
 | 📸 Hırsız fotoğrafı | Uygulamada veya ekran kilidinde 3 yanlış denemede ön kamera fotoğrafı |
 | 🔌 Başıboş bırakma modu | Şarj kablosu çekilince veya telefon hareket edince siren ve uyarı |
 | 🔋 Pil, kapanma ve yeniden başlatma uyarıları | Son veya güncel konumla |
+| 🎚️ Bildirim ayarları | Her olay için SMS, bot, ikisi veya hiçbiri seçilebilir. Kapanma ve yeniden başlatma SMS'i varsayılan olarak kapalıdır |
 | 🔒 Uzaktan kilit ve silme | Cihaz yöneticisi yetkisiyle |
 | 🗂 Olay geçmişi | Telefonda 30 gün şifreli saklanır, CSV olarak aktarılır |
 | 💬 Discord ve Telegram (isteğe bağlı) | Kendi botunuzla uyarı ve fotoğraf alın, komut gönderin |
@@ -97,7 +98,7 @@ EOF
 
 ## ⚠️ Sınırlar ve Yasal Not
 
-- Yeniden başlatmadan sonra SMS komutları, ekran kilidi ilk kez açılana kadar işlenmez. Yeniden başlatma ve SIM uyarıları bunu beklemez.
+- Yeniden başlatmadan sonra SMS komutları, ekran kilidi ilk kez açılana kadar işlenmez. SIM uyarıları ve açtıysanız yeniden başlatma SMS'i bunu beklemez.
 - Android 11+ sürümlerde uzaktan fotoğraf, yeniden başlatmadan sonra PhoneGuard bir kez açılana kadar çalışmaz.
 - Android 8'den beri uygulamalar ekran şifresini değiştiremez.
 - SMS güvenli bir kanal değildir: komutlar PIN'inizi düz metin olarak taşır. Başka yerde kullanmadığınız bir PIN seçin.

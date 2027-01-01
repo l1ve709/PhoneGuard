@@ -44,7 +44,6 @@
     <string name="photo_saved">📸 Photo taken and stored encrypted on the phone.</string>
     <string name="photo_failed">📸 The photo could not be taken.</string>
     <string name="sms_shutdown">⚠️ PhoneGuard: this phone is being powered off!\nLast location: %s</string>
-    <string name="lbl_reboot_alert">SMS alert when the phone is shut down or rebooted</string>
     <string name="err_setup_first">Save a PIN and a trusted number first</string>
     <string name="state_ok">Protection is fully set up</string>
     <string name="state_todo">Steps left to complete: %d</string>
@@ -55,7 +54,6 @@
     <string name="sec_events">Incidents and tests</string>
     <string name="sec_telegram">Telegram (optional)</string>
     <string name="sec_help">SMS commands</string>
-    <string name="sw_low">Send the location when the battery is low</string>
     <string name="sw_unlock">Alert and photo after 3 failed screen unlocks</string>
     <string name="sw_trusted">Accept commands only from trusted numbers</string>
     <string name="arm_hint">Sounds the siren and sends an alert when it is triggered. Stopping the siren with your PIN turns this mode off.</string>
@@ -149,4 +147,23 @@
     <string name="chat_help">Commands: locate, track 15, untrack, alarm, lock, photo, info, show, ring\nWith your PIN in front: stop, hide, wipe</string>
     <string name="chat_needs_pin">🔒 This command needs your PIN in front, e.g. 482913 stop</string>
     <string name="chat_blocked">🔒 Too many wrong PINs. Try again in 15 minutes.</string>
+    <string name="btn_alerts">Notification settings</string>
+    <string name="sec_sms">SMS</string>
+    <string name="sw_sms">Send automatic alerts by SMS</string>
+    <string name="sw_sms_location">Also send the location (second SMS)</string>
+    <string name="alerts_intro">Your SMS carrier may charge for each message. Replies to your own commands are always sent, and every event is kept in the history.</string>
+    <string name="sec_which">What to report</string>
+    <string name="alerts_no_bot">If you connect Discord or Telegram, you can choose here what the bot receives.</string>
+    <string name="ch_sms">SMS</string>
+    <string name="ch_bot">Bot</string>
+    <string name="al_sim">New SIM card</string>
+    <string name="al_sim_removed">SIM card removed</string>
+    <string name="al_unlock">Failed screen unlocks</string>
+    <string name="al_wrong_pin">Wrong PhoneGuard PIN</string>
+    <string name="al_admin_off">Attempt to turn off device admin</string>
+    <string name="al_charger">Charger alarm</string>
+    <string name="al_motion">Motion alarm</string>
+    <string name="al_low_battery">Low battery</string>
+    <string name="al_shutdown">Phone is switched off</string>
+    <string name="al_reboot">Phone was restarted</string>
 </resources>

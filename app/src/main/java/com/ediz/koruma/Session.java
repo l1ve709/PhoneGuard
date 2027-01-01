@@ -40,7 +40,7 @@ final class Session {
         Prefs.setInt(c, "wrong_pin", n);
         if (n % 3 == 0) {
             Prefs.setLong(c, "pin_pause_until", System.currentTimeMillis() + PAUSE_MS);
-            GuardService.run(c, GuardService.INTRUDER, c.getString(R.string.sms_intruder_app));
+            GuardService.run(c, GuardService.INTRUDER, AlertType.WRONG_PIN + " " + c.getString(R.string.sms_intruder_app));
         }
         return Result.WRONG;
     }

@@ -55,6 +55,9 @@ public class Prefs {
     public static Set<String> knownSims(Context c) { return new HashSet<>(sp(c).getStringSet("sims", new HashSet<>())); }
     public static void setKnownSims(Context c, Set<String> v) { sp(c).edit().putStringSet("sims", v).apply(); }
 
+    public static final String SMS_ALERTS = "sms_alerts";
+    public static final String SMS_LOCATION = "sms_location";
+    /** This and the next one were replaced by {@link AlertType} in 2.1 and only provide its defaults. */
     public static final String REBOOT_ALERT = "reboot_alert";
     public static final String LOW_BATTERY = "low_battery";
     public static final String UNLOCK_WATCH = "unlock_watch";
@@ -65,9 +68,10 @@ public class Prefs {
 
     public static boolean on(Context c, String key) {
         boolean def = REBOOT_ALERT.equals(key) || LOW_BATTERY.equals(key) || UNLOCK_WATCH.equals(key)
-                || CHAT_COMMANDS.equals(key);
-        return sp(c).getBoolean(key, def);
+                || CHAT_COMMANDS.equals(key) || SMS_ALERTS.equals(key) || SMS_LOCATION.equals(key);
+        return on(c, key, def);
     }
+    static boolean on(Context c, String key, boolean def) { return sp(c).getBoolean(key, def); }
     public static void set(Context c, String key, boolean v) { sp(c).edit().putBoolean(key, v).apply(); }
 
     public static int getInt(Context c, String key) { return sp(c).getInt(key, 0); }

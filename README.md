@@ -36,6 +36,7 @@ PhoneGuard helps you find and protect a lost or stolen phone. You control it wit
 | 📸 | **Intruder photo** — front-camera photo after 3 wrong PINs in the app *or on the lock screen* |
 | 🔌 | **Unattended mode** — siren and alert when the charger is unplugged or the phone is moved |
 | 🔋 | **Low battery, shutdown and reboot alerts** — with the last or current location |
+| 🎚️ | **Notification settings** — choose for every event whether it is sent by SMS, to your bot, both or not at all |
 | 🔒 | **Remote lock and wipe** — through Device Admin |
 | 🗂 | **Incident history** — encrypted on the phone for 30 days, CSV export |
 | 💬 | **Discord and Telegram (optional)** — alerts, photos *and commands* through your own bot; alerts are resent when the connection returns |
@@ -133,7 +134,7 @@ Tags starting with `v` build a signed APK via GitHub Actions, run an end-to-end 
 ## ⚠️ What Android does not allow
 
 - **Photos after a reboot:** on Android 11+ the camera stays unavailable in the background until PhoneGuard has been opened once. `info` tells you whether remote photos are ready.
-- **SMS commands after a reboot:** Android delivers SMS to apps only after the first screen unlock. The reboot and SIM alerts do not have to wait for that.
+- **SMS commands after a reboot:** Android delivers SMS to apps only after the first screen unlock. SIM alerts, and reboot alerts by SMS if turned on, do not have to wait for that.
 - **Changing the screen passcode:** no longer possible for apps since Android 8.
 - **SMS is not a secure channel:** commands contain your PIN in plain text. Turn on *Accept commands only from trusted numbers*, and choose a PIN that you use nowhere else.
 
@@ -148,7 +149,7 @@ Yes. Commands and alerts run over SMS and GPS. Only the optional Discord and Tel
 <summary><b>Thieves force-reboot the phone with the side buttons — can that be blocked?</b></summary>
 Honestly: <b>no app can block the hardware key-combo reboot</b>. It is handled below Android (kernel / power-controller level) by design, so it works even when the OS is frozen. PhoneGuard instead makes the reset <i>pointless</i>:
 
-- 🔄 <b>Reboot alert</b> — the moment the phone boots again, your trusted number receives "phone rebooted" + a fresh GPS location (toggle in the app)
+- 🔄 <b>Reboot alert</b> — the moment the phone boots again, PhoneGuard reports it with a fresh GPS location. By SMS this is off by default; turn it on under <i>Notification settings</i>
 - ⚠️ <b>Shutdown alert</b> — a normal (menu) power-off triggers a last-location SMS, if the phone still manages to send it
 - 🛡 <b>Instant re-arm</b> — after every boot the SIM check and all receivers are active again automatically
 - 🚫 <b>Safe Mode block</b> — see the Device Owner section below: thieves commonly reboot into Safe Mode to disable security apps; as Device Owner, PhoneGuard disables Safe Mode entirely at OS level
@@ -168,7 +169,7 @@ When PhoneGuard runs as Device Owner, it applies the safe-boot restriction autom
 
 <details>
 <summary><b>What if the thief turns the phone off?</b></summary>
-Commands are processed once the phone has been started and unlocked. The reboot and SIM-change alerts are sent before that.
+Commands are processed once the phone has been started and unlocked. SIM-change alerts, and reboot alerts if you turned them on, are sent before that.
 </details>
 
 <details>

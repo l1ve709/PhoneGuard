@@ -6,17 +6,33 @@ import android.content.Context;
 final class Alerts {
     private Alerts() { }
 
-    /** Records the event, texts all trusted numbers and forwards it to the connected chats. */
-    static void raise(Context c, String text) {
-        for (String n : Prefs.trusted(c)) SmsSender.send(c, n, text);
-        record(c, text, null);
+    /** Records the event and reports it on the channels chosen for it. */
+    static void raise(Context c, AlertType type, String text) {
+        if (type.sms(c)) text(c, text);
+        record(c, text, null, type.chat(c));
     }
 
-    /** Records the event and forwards it to the connected chats, without spending an SMS. */
-    static void record(Context c, String text, byte[] jpeg) {
+    /** Adds the position to an alert. By SMS this is a second message, which can be switched off. */
+    static void position(Context c, AlertType type, String text) {
+        if (type.sms(c) && Prefs.on(c, Prefs.SMS_LOCATION)) text(c, text);
+        record(c, text, null, type.chat(c));
+    }
+
+    /** The user's own test goes everywhere, whatever the settings are. */
+    static void test(Context c, String text) {
+        text(c, text);
+        record(c, text, null, true);
+    }
+
+    private static void text(Context c, String text) {
+        for (String n : Prefs.trusted(c)) SmsSender.send(c, n, text);
+    }
+
+    /** Records the event and, if wanted, forwards it to the connected chats. */
+    static void record(Context c, String text, byte[] jpeg, boolean chats) {
         Context app = c.getApplicationContext();
         Chat.IO.execute(() -> {
-            EventLog.add(app, text, jpeg);
+            EventLog.add(app, text, jpeg, chats);
             Chat.flushAll(app);
         });
     }

@@ -29,8 +29,7 @@
         <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/sec_alerts" android:textAppearance="@style/Section" />
-                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swReboot" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/lbl_reboot_alert" />
-                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swLow" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/sw_low" />
+                <Button android:id="@+id/btnAlerts" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/btn_alerts" />
                 <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swUnlock" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/sw_unlock" />
                 <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/swTrusted" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/sw_trusted" />
             </LinearLayout>
