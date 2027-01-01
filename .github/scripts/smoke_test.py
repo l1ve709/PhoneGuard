@@ -409,11 +409,21 @@ def commands():
 
     step("location is switched back on")
     shell(f"pm grant {PKG} android.permission.WRITE_SECURE_SETTINGS")
-    shell("settings put secure location_mode 0")
+    if int(shell("getprop ro.build.version.sdk")) < 28:
+        # Android 8 derives the mode from this list, and the shell can only change the list
+        shell("settings put secure location_providers_allowed -gps")
+        shell("settings put secure location_providers_allowed -network")
+        setting, off = "location_providers_allowed", ("", "null")
+    else:
+        shell("settings put secure location_mode 0")
+        setting, off = "location_mode", ("0",)
+
+    def located():
+        return shell(f"settings get secure {setting}").strip() not in off
     time.sleep(2)
-    assert shell("settings get secure location_mode").strip() == "0", "location is still on"
+    assert not located(), "location is still on"
     sms(OWNER, f"{PIN} locate")
-    wait("location on", lambda: shell("settings get secure location_mode").strip() != "0")
+    wait("location on", located)
 
     one_time_codes()
     remote_control()
@@ -444,6 +454,7 @@ def one_time_codes():
     box = find("swCodesOnly")[0]
     assert box.get("enabled") == "true", "a correct code was refused"
     tap("swCodesOnly")
+    shell("input keyevent BACK")
     home()
 
     sms(OWNER, f"{PIN} alarm")
