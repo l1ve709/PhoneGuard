@@ -66,10 +66,10 @@ No cloud. No account. No subscription.
 
 github.com/l1ve709/PhoneGuard 🧵
 ```
-**Tweet 2:** `Thief swaps the SIM? Your second phone instantly gets: new carrier + number + GPS pin on a map.` + mockup-sms.png
-**Tweet 3:** `3 wrong PIN attempts → silent front-camera photo of the thief. Saved to gallery + you get pinged.` + mockup-alarm.png
+**Tweet 2:** `Thief swaps the SIM? Your second phone instantly gets: new carrier + number + GPS pin on a map.` + docs/img/en/sms.png
+**Tweet 3:** `3 wrong PIN attempts → silent front-camera photo of the thief. Stored encrypted + you get pinged.` + docs/img/en/siren.png
 **Tweet 4:** `Locate • Siren • Lock • Wipe • Hide app — all from any $10 dumbphone over SMS. Works offline. 6 languages. MIT.` 
-**Tweet 5:** `Star ⭐ if you know someone whose phone got stolen. PRs welcome (translations = 60 strings). github.com/l1ve709/PhoneGuard`
+**Tweet 5:** `Star ⭐ if you know someone whose phone got stolen. PRs welcome (translations welcome). github.com/l1ve709/PhoneGuard`
 
 ## 4) XDA Developers forum
 Title: `[APP][8.0+] PhoneGuard — open-source SMS anti-theft (locate/siren/wipe/thief selfie)`
@@ -93,6 +93,6 @@ Description focuses on the SMS-first angle + open-source trust.
 - [x] English README with badges & visuals
 - [x] LICENSE (MIT), SECURITY.md, CONTRIBUTING.md
 - [x] Topics & description set
-- [ ] Upload `docs/img/banner.png` as Social preview: Settings → General → Social preview
+- [ ] Upload `docs/img/en/banner.png` as Social preview: Settings → General → Social preview
 - [ ] Pin the repo on your profile
-- [ ] Add real device screenshots to docs/img/ later (huge conversion boost)
+- [x] Real app screenshots in docs/img/

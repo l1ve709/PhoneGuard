@@ -4,8 +4,8 @@ Thanks for helping make phones safer! 🛡️
 
 ## Ways to contribute
 
-- 🌍 **Translations** — add `app/src/main/res/values-xx/strings.xml` (~60 strings). Copy `values/strings.xml` as your starting point. Test on an emulator set to your language.
-- 🐛 **Bug reports** — open an issue with: device model, Android version, steps to reproduce, expected vs actual behavior. Use [bug template]().
+- 🌍 **Translations** — add `app/src/main/res/values-xx/strings.xml` (about 165 strings). Copy `values/strings.xml` as your starting point. Test on an emulator set to your language.
+- 🐛 **Bug reports** — open an issue with: device model, Android version, steps to reproduce, expected vs actual behavior.
 - 💡 **Feature requests** — open an issue tagged `enhancement`. Keep the "no server / SMS-first" philosophy in mind.
 - 🔧 **Pull requests**
   1. Fork → create a branch (`feat/my-feature`)
@@ -21,4 +21,4 @@ Thanks for helping make phones safer! 🛡️
 
 ## Development setup
 
-See ["Building from Source"](README.md#️-building-from-source) in the README.
+See ["Building from Source"](README.md#building-from-source) in the README.

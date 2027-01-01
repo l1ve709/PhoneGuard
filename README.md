@@ -1,122 +1,214 @@
 <div align="center">
 
-# 🛡️ PhoneGuard
+<img src="docs/img/en/banner.png" alt="PhoneGuard. Your phone guards itself. Free, open-source anti-theft for Android that works over plain SMS." width="100%">
 
-**Open-source anti-theft protection for Android — your phone guards itself.**
+<br>
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/l1ve709/PhoneGuard)](https://github.com/l1ve709/PhoneGuard/releases)
-[![Platform](https://img.shields.io/badge/platform-Android%208%2B-blue)](#-requirements)
-[![Stars](https://img.shields.io/github/stars/l1ve709/PhoneGuard?style=flat)](https://github.com/l1ve709/PhoneGuard/stargazers)
-[![Language](https://img.shields.io/badge/UI-EN%20%7C%20TR%20%7C%20DE%20%7C%20ES%20%7C%20FR%20%7C%20AR-orange)](#-languages)
+[![Release](https://img.shields.io/github/v/release/l1ve709/PhoneGuard?color=0b5d41)](https://github.com/l1ve709/PhoneGuard/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/l1ve709/PhoneGuard/release.yml?branch=main&label=tests)](https://github.com/l1ve709/PhoneGuard/actions/workflows/release.yml)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-0b5d41)](#requirements)
+[![License: MIT](https://img.shields.io/github/license/l1ve709/PhoneGuard?color=0b5d41)](LICENSE)
 
-*No cloud account. No subscription. No server — everything works over plain SMS.*
+**English** · [Türkçe](docs/README.tr.md)
 
-**English** | [Türkçe](docs/README.tr.md)
+### [Download the latest APK](https://github.com/l1ve709/PhoneGuard/releases/latest)
 
-<img src="docs/img/banner.png" alt="PhoneGuard banner" width="100%"/>
-
-<a href="docs/img/mockup-setup.png"><img src="docs/img/mockup-setup.png" width="250" align="left"/></a>
-<a href="docs/img/mockup-alarm.png"><img src="docs/img/mockup-alarm.png" width="250" alt="siren screen"/></a>
-<a href="docs/img/mockup-sms.png"><img src="docs/img/mockup-sms.png" width="250" alt="remote SMS commands"/></a>
+[Installation](#installation) · [Commands](#commands) · [Discord and Telegram](#discord-and-telegram) · [Limits](#what-android-does-not-allow) · [FAQ](#faq)
 
 </div>
 
 ---
 
-## 📖 What is PhoneGuard?
+PhoneGuard helps you find and protect a lost or stolen phone. Text it from any other phone, even one without internet, and it replies with its location, sounds a siren, takes a photo, locks itself or erases its data. If something suspicious happens, it contacts you first.
 
-PhoneGuard helps you find and protect a lost or stolen phone. You control it with SMS commands from any other phone, and it alerts you by itself when something suspicious happens. There is **no PhoneGuard server and no account**. Everything except the optional Discord and Telegram connections works without internet.
+- **No account, no server, no subscription.** Your phones talk to each other directly.
+- **Works without internet.** Only the optional Discord and Telegram connections need it.
+- **Open source, with no ads or trackers.** Photos and history are encrypted on your phone.
 
-| | |
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/img/en/sms.png" alt="Text messages with the commands locate, alarm, lock and photo, and the replies"><br><b>Control it by SMS</b><br><sub>Example conversation</sub></td>
+    <td align="center" width="33%"><img src="docs/img/en/siren.png" alt="Red full-screen siren that asks for the PIN"><br><b>Siren</b><br><sub>Stops only with your PIN</sub></td>
+    <td align="center" width="33%"><img src="docs/img/en/main.png" alt="Main screen with every protection item ticked"><br><b>Status at a glance</b><br><sub>Tap a line to fix it</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/img/en/wizard.png" alt="Set-up step that explains the SMS permission"><br><b>Guided set-up</b><br><sub>Every permission explained</sub></td>
+    <td align="center"><img src="docs/img/en/notifications.png" alt="Notification settings with an SMS checkbox for each event"><br><b>You choose the alerts</b><br><sub>Separately for each event</sub></td>
+    <td align="center"><img src="docs/img/en/main-dark.png" alt="Main screen in dark mode"><br><b>Dark mode</b><br><sub>Follows your phone</sub></td>
+  </tr>
+</table>
+
+## Features
+
+| On your command | By itself |
 |---|---|
-| 📍 | **Remote location** — replies with a map link, once or repeatedly (`track`) |
-| 🔔 | **SIM-change alert** — a new SIM card triggers an alert with the location |
-| 🚨 | **Siren** — plays on the alarm channel, even in silent mode |
-| 📸 | **Intruder photo** — front-camera photo after 3 wrong PINs in the app *or on the lock screen* |
-| 🔌 | **Unattended mode** — siren and alert when the charger is unplugged or the phone is moved |
-| 🔋 | **Low battery, shutdown and reboot alerts** — with the last or current location |
-| 🎚️ | **Notification settings** — choose for every event whether it is sent by SMS, to your bot, both or not at all |
-| 🔒 | **Remote lock and wipe** — through Device Admin |
-| 🗂 | **Incident history** — encrypted on the phone for 30 days, CSV export |
-| 💬 | **Discord and Telegram (optional)** — alerts, photos *and commands* through your own bot; alerts are resent when the connection returns |
-| 👥 | **Up to three trusted numbers** — the country code is added automatically |
+| 📍 **Location** as a map link, once or at regular intervals | 🔔 **New SIM card:** alert with the location |
+| 🚨 **Siren**, even in silent mode | 📸 **Intruder photo** after 3 failed unlocks or wrong PINs |
+| 📸 **Photo** with the front camera | 🔌 **Unattended mode:** siren when the phone is unplugged or moved |
+| 🔒 **Lock** the screen | 🔋 **Low battery:** alert with the location |
+| 💣 **Wipe** all data | 🛡️ **Tampering:** alert when someone tries to remove its admin rights |
 
-## ⌨️ SMS Commands
+**Also included**
 
-Prefix every command with your PIN. If your PIN is `482913`:
+- Up to three trusted numbers, with the country code added automatically
+- Alerts by SMS, by bot, both or not at all, for each event
+- Encrypted history of all incidents and photos for 30 days, with CSV export
+- Protection against guessed PINs: weak PINs are refused, and repeated wrong attempts are blocked
 
-```
-482913 locate        → 📍 map link with the position
-482913 track 15      → position every 15 minutes, 12 times (5–120 min)
-482913 untrack       → stop tracking
-482913 alarm         → 🚨 start the siren (works in silent mode)
-482913 stop          → stop the siren and unattended mode
-482913 lock          → lock the screen
-482913 wipe          → 💣 factory reset
-482913 photo         → 📸 front-camera photo
-482913 info          → battery, carrier and protection status
-482913 hide          → hide the app icon
-482913 show          → restore the app icon
-482913 ring          → turn the ringer up
-```
+## Installation
 
-> Turkish keywords also work in every language build: `konum`, `takip`, `takipdur`, `alarm`, `durdur`, `kilit`, `sil`, `foto`, `bilgi`, `gizle`, `ac`, `ses` — so commands never break, no matter what language the phone uses.
+1. Download the APK from [**Releases**](https://github.com/l1ve709/PhoneGuard/releases/latest) and open it. Allow *Install unknown apps* if Android asks.
+2. Choose a **PIN** (6–12 digits) and add at least one **trusted number**.
+3. Follow the set-up assistant. You can continue later by tapping any line marked ❌.
+4. Tap **Send a test alert** and **Take a test photo** to check that everything works.
 
-## 💬 Discord and Telegram
+> [!TIP]
+> **Samsung:** also add PhoneGuard under *Settings → Battery → Background usage limits → Never sleeping apps*. Otherwise One UI may stop it after a while.
 
-Both are optional and use **your own bot**; there is no PhoneGuard server in between. Set them up under *Connections* in the app, which explains every step.
-
-- Write commands to the bot in a direct message, without a PIN: `locate`, `track 15`, `alarm`, `photo`, …
-- `stop`, `hide` and `wipe` need the PIN in front (`482913 stop`), because someone holding your phone may also have your chat open.
-- Only messages from the user ID you entered are accepted.
-- The phone asks for new commands every 30 seconds while it is awake. While it sleeps this can take ten minutes or longer, so use SMS when it is urgent.
-- Create a **new bot only for PhoneGuard**. Its token is stored encrypted on the phone, but a phone can be stolen; you can revoke the token at any time.
-
-## 📲 Installation
-
-1. Grab the latest APK from [**Releases**](https://github.com/l1ve709/PhoneGuard/releases)
-2. Open it and allow *"install unknown apps"*
-3. Open PhoneGuard and save a **PIN** (6–12 digits) and at least one **trusted number**
-4. The set-up assistant explains and asks for one permission at a time. You can continue later with any line marked ❌
-5. Use **Send a test alert** and **Take a test photo** to check that everything works
-6. On Samsung/One UI: also add the app to *Never sleeping apps* (Settings → Battery → Background usage limits)
-
-If Android calls a setting *restricted* (Android 13+), open the system's *App info* page for PhoneGuard, tap ⋮ and choose *Allow restricted settings*.
+**Updating?** Install the new version over the old one. Your settings are kept.
 
 ### If Google Play Protect blocks the installation
 
-Play Protect may refuse with *"This app can request access to sensitive data"*. Google [treats apps as high-risk](https://developers.google.com/android/play-protect/warning-dev-guidance) when they are installed from a browser, messenger or file manager and use permissions such as receiving SMS. PhoneGuard needs that permission for its SMS commands. Installing from a computer has worked in this case:
+Play Protect may refuse with *"This app can request access to sensitive data"*. Google [treats apps as high-risk](https://developers.google.com/android/play-protect/warning-dev-guidance) if they can receive SMS and were downloaded with a browser or messenger. PhoneGuard needs that permission for its commands. Installing from a computer has worked in this case:
 
-1. Turn on *USB debugging* in the developer options and connect the phone
-2. Run `adb install PhoneGuard-vX.Y.Z.apk` ([Platform Tools](https://developer.android.com/tools/releases/platform-tools))
-3. Turn USB debugging off again
+1. Turn on *USB debugging* in the developer options and connect the phone.
+2. Run `adb install PhoneGuard-vX.Y.Z.apk` ([get adb](https://developer.android.com/tools/releases/platform-tools)).
+3. Turn USB debugging off again.
 
-Only do this with an APK from this repository's Releases page, and compare it with `SHA256SUMS.txt`.
+Only do this with an APK from this repository, and compare it with `SHA256SUMS.txt` from the same release.
 
-> **Updating from 1.2.1:** your PIN and trusted number are kept. Open the app once afterwards and complete any line marked ❌.
+<details>
+<summary><b>Android says "Restricted setting"</b></summary>
+<br>
+
+On Android 13 and later, open the system's *App info* page for PhoneGuard, tap ⋮ and choose *Allow restricted settings*. Then continue the set-up.
+</details>
 
 ### Requirements
-- Android **8.0+** (tested automatically on Android 8, 12 and 14)
-- A second phone as the trusted number (any dumbphone works!)
 
-## 🌍 Languages
+- Android 8.0 or later. Every release is tested automatically on Android 8, 12 and 14 emulators.
+- A SIM card that can send SMS, and a second phone. Any phone that can text will do.
 
-The UI follows the device system language automatically:
+## Commands
 
-🇬🇧 English *(default)* · 🇹🇷 Türkçe · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇸🇦 العربية
+Send an SMS with your PIN and a command. With the PIN `482913`:
 
-Missing your language? [Open a PR](CONTRIBUTING.md) adding `values-xx/strings.xml` — it's ~60 strings.
+| SMS | What happens |
+|---|---|
+| `482913 locate` | Replies with a map link |
+| `482913 track 15` | Sends the location every 15 minutes, 12 times (5–120 minutes) |
+| `482913 untrack` | Stops tracking |
+| `482913 alarm` | Starts the siren, for up to 30 minutes |
+| `482913 stop` | Stops the siren and turns off unattended mode |
+| `482913 photo` | Takes a front-camera photo |
+| `482913 lock` | Locks the screen |
+| `482913 ring` | Turns the ringer up |
+| `482913 info` | Replies with battery, carrier and protection status |
+| `482913 hide` / `show` | Hides or restores the app icon |
+| `482913 wipe` | **Erases the phone.** This cannot be undone |
 
-## 🏗️ Building from Source
+Photos taken by SMS command are kept on the phone. To receive them elsewhere, connect a bot.
+
+<details>
+<summary><b>Turkish commands</b></summary>
+<br>
+
+They work on every phone, whatever its language: `konum`, `takip`, `takipdur`, `alarm`, `durdur`, `foto`, `kilit`, `ses`, `bilgi`, `gizle`, `ac`, `sil`.
+</details>
+
+## Discord and Telegram
+
+Connect your own bot to receive alerts **and photos**, and to send commands in a direct message. Both are optional. The app explains each step under *Connections*.
+
+- Most commands work without the PIN: `locate`, `photo`, `alarm`, …
+- `stop`, `hide` and `wipe` still need it (`482913 stop`), in case someone else can open your chat.
+- Only the user ID you entered is obeyed.
+- Undelivered alerts are sent again when the connection returns.
+
+> [!IMPORTANT]
+> Create a **new bot only for PhoneGuard**. Its token is stored on a phone that could be stolen, and you can revoke it at any time.
+
+While the phone sleeps, a bot command can take ten minutes or longer. Use SMS when it is urgent.
+
+## What Android does not allow
+
+It is better to know these limits before you need the app:
+
+- **Commands after a restart** only work once the screen has been unlocked for the first time. SIM alerts do not have to wait for that.
+- **Photos after a restart** are unavailable on Android 11 and later until PhoneGuard has been opened once. `info` tells you whether the camera is ready.
+- **The screen passcode** cannot be changed by apps.
+- **A switched-off phone** cannot be reached by any app.
+- **SMS is not encrypted**, and every command contains your PIN. Use a PIN you use nowhere else, and turn on *Accept commands only from trusted numbers*.
+
+## Permissions
+
+| Permission | Why |
+|---|---|
+| SMS | To receive commands and send alerts. Other messages are neither stored nor forwarded |
+| Location, at any time | To find the phone while nobody is using it |
+| Camera | For intruder photos |
+| Phone | To notice a different SIM card. PhoneGuard makes no calls |
+| Device admin | To lock and wipe the phone, and to notice failed unlocks |
+| Internet | Only for your own Discord or Telegram bot |
+
+More about how your data is protected: [SECURITY.md](SECURITY.md)
+
+## FAQ
+
+<details>
+<summary><b>Can a thief simply restart the phone?</b></summary>
+<br>
+
+Yes. No app can block a restart with the hardware buttons. PhoneGuard starts again by itself and checks the SIM card. It can also report restarts and shutdowns. By SMS this is off by default; you can turn it on under *Notification settings*.
+</details>
+
+<details>
+<summary><b>Can I block Safe Mode?</b></summary>
+<br>
+
+Yes, if PhoneGuard is the *device owner*. This needs a phone without accounts, ideally a freshly reset one:
 
 ```bash
-# 1) create your signing key
+adb shell dpm set-device-owner com.ediz.koruma/.AdminReceiver
+```
+
+Then open PhoneGuard once. It blocks Safe Mode automatically.
+</details>
+
+<details>
+<summary><b>Why is it not on Google Play?</b></summary>
+<br>
+
+Google Play restricts apps that use SMS and background location. PhoneGuard needs both.
+</details>
+
+<details>
+<summary><b>How do I know the APK matches the source code?</b></summary>
+<br>
+
+GitHub Actions builds every release from this repository, and the [build logs](https://github.com/l1ve709/PhoneGuard/actions/workflows/release.yml) are public. You can also [build it yourself](#building-from-source).
+</details>
+
+<details>
+<summary><b>May I install it on someone else's phone?</b></summary>
+<br>
+
+Only with the owner's informed consent. Anything else is illegal in many countries.
+</details>
+
+## Building from source
+
+You need JDK 17 and the Android SDK (platform 34).
+
+```bash
+# 1. Create a signing key
 keytool -genkeypair -v -keystore app/koruma.keystore -alias koruma \
   -keyalg RSA -keysize 2048 -validity 10950 \
   -storepass YOURPASS -keypass YOURPASS -dname "CN=PhoneGuard"
 
-# 2) signing config lives OUTSIDE the repo
+# 2. Tell Gradle about it. Git ignores both files
 cat > koruma-signing.properties <<EOF
 storeFile=app/koruma.keystore
 storePassword=YOURPASS
@@ -124,77 +216,18 @@ keyAlias=koruma
 keyPassword=YOURPASS
 EOF
 
-# 3) build
+# 3. Build app/build/outputs/apk/release/app-release.apk
 ./gradlew assembleRelease
-# → app/build/outputs/apk/release/app-release.apk
 ```
 
-Tags starting with `v` build a signed APK via GitHub Actions, run an end-to-end test on Android 8, 12 and 14 emulators, and attach it to the release.
+## Contributing
 
-## ⚠️ What Android does not allow
+Bug reports, translations and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and report security problems as described in [SECURITY.md](SECURITY.md).
 
-- **Photos after a reboot:** on Android 11+ the camera stays unavailable in the background until PhoneGuard has been opened once. `info` tells you whether remote photos are ready.
-- **SMS commands after a reboot:** Android delivers SMS to apps only after the first screen unlock. SIM alerts, and reboot alerts by SMS if turned on, do not have to wait for that.
-- **Changing the screen passcode:** no longer possible for apps since Android 8.
-- **SMS is not a secure channel:** commands contain your PIN in plain text. Turn on *Accept commands only from trusted numbers*, and choose a PIN that you use nowhere else.
+The app is available in English, Turkish, German, Spanish, French and Arabic. To add a language, translate [`values/strings.xml`](app/src/main/res/values/strings.xml).
 
-## ❓ FAQ
+If PhoneGuard is useful to you, a ⭐ helps others find it.
 
-<details>
-<summary><b>Does it work without internet / mobile data?</b></summary>
-Yes. Commands and alerts run over SMS and GPS. Only the optional Discord and Telegram connections need a data connection.
-</details>
+## License and responsible use
 
-<details>
-<summary><b>Thieves force-reboot the phone with the side buttons — can that be blocked?</b></summary>
-Honestly: <b>no app can block the hardware key-combo reboot</b>. It is handled below Android (kernel / power-controller level) by design, so it works even when the OS is frozen. PhoneGuard instead makes the reset <i>pointless</i>:
-
-- 🔄 <b>Reboot alert</b> — the moment the phone boots again, PhoneGuard reports it with a fresh GPS location. By SMS this is off by default; turn it on under <i>Notification settings</i>
-- ⚠️ <b>Shutdown alert</b> — a normal (menu) power-off triggers a last-location SMS, if the phone still manages to send it
-- 🛡 <b>Instant re-arm</b> — after every boot the SIM check and all receivers are active again automatically
-- 🚫 <b>Safe Mode block</b> — see the Device Owner section below: thieves commonly reboot into Safe Mode to disable security apps; as Device Owner, PhoneGuard disables Safe Mode entirely at OS level
-</details>
-
-<details>
-<summary><b>Advanced: Device Owner mode (blocks Safe Mode)</b></summary>
-Plain Device Admin cannot restrict Safe Mode; Android only allows <i>Device Owner</i> to set <code>DISALLOW_SAFE_BOOT</code>. If you accept a one-time ADB setup:
-
-```bash
-# uninstall any existing copy first, then install the APK and run:
-adb shell dpm set-device-owner com.ediz.koruma/.AdminReceiver
-# then open PhoneGuard once and enable Device Admin
-```
-When PhoneGuard runs as Device Owner, it applies the safe-boot restriction automatically. Note: device owner provisioning is easiest on a freshly reset device without accounts.
-</details>
-
-<details>
-<summary><b>What if the thief turns the phone off?</b></summary>
-Commands are processed once the phone has been started and unlocked. SIM-change alerts, and reboot alerts if you turned them on, are sent before that.
-</details>
-
-<details>
-<summary><b>Can I track my own family's phones?</b></summary>
-Technically yes, but installing surveillance software on devices you don't own — or without the owner's informed consent — is illegal in most jurisdictions. This tool is for protecting <i>your own</i> hardware.
-</details>
-
-<details>
-<summary><b>Why isn't it on Google Play?</b></summary>
-Google Play policies restrict default-SMS-handler and background-location apps of this type. Sideloading keeps it permission-complete and free.
-</details>
-
-<details>
-<summary><b>Is the APK reproducible?</b></summary>
-Releases are built by GitHub Actions from this exact source. You can always build it yourself.
-</details>
-
-## 🤝 Contributing
-
-Translations, bug fixes and features are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md). Security issues → [SECURITY.md](SECURITY.md).
-
-## ⚠️ Legal Disclaimer
-
-This software is intended **solely for protecting devices you own or have explicit permission to monitor**. Installing it on another person's device without their knowledge and consent may violate criminal law (e.g., TCK, GDPR, computer fraud & abuse statutes). The authors assume no liability for misuse.
-
-## 📜 License
-
-[MIT](LICENSE) © 2026 — free to use, modify and share.
+[MIT](LICENSE). Use PhoneGuard only on devices that you own or have explicit permission to protect. Installing it on another person's phone without their consent may be a crime. The authors accept no liability for misuse.

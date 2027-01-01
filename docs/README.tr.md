@@ -1,87 +1,214 @@
 <div align="center">
 
-# 🛡 Koruma Kam (PhoneGuard)
+<img src="img/tr/banner.png" alt="PhoneGuard. Telefonunuz kendini korur. Android için SMS ile çalışan ücretsiz, açık kaynak hırsızlık koruması." width="100%">
 
-**English** | [Türkçe](../README.md) — Türkçe belgelendirme aşağıdadır.
+<br>
+
+[![Sürüm](https://img.shields.io/github/v/release/l1ve709/PhoneGuard?color=0b5d41&label=s%C3%BCr%C3%BCm)](https://github.com/l1ve709/PhoneGuard/releases/latest)
+[![Testler](https://img.shields.io/github/actions/workflow/status/l1ve709/PhoneGuard/release.yml?branch=main&label=testler)](https://github.com/l1ve709/PhoneGuard/actions/workflows/release.yml)
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-0b5d41)](#gereksinimler)
+[![Lisans: MIT](https://img.shields.io/github/license/l1ve709/PhoneGuard?color=0b5d41&label=lisans)](../LICENSE)
+
+[English](../README.md) · **Türkçe**
+
+### [Son sürümü indir (APK)](https://github.com/l1ve709/PhoneGuard/releases/latest)
+
+[Kurulum](#kurulum) · [Komutlar](#komutlar) · [Discord ve Telegram](#discord-ve-telegram) · [Sınırlar](#androidin-izin-vermedikleri) · [SSS](#sık-sorulan-sorular)
 
 </div>
 
 ---
 
-Samsung A56 (Android 14/15, One UI) başta olmak üzere tüm Android 8.0+ cihazlar için tasarlanmış, **çalınma ve kayıp önleme** uygulaması. Uygulama Google Play dışı (sideload) kullanım içindir.
+PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yardım eder. Başka bir telefondan SMS gönderin: konumunu bildirir, siren çalar, fotoğraf çeker, kendini kilitler veya verilerini siler. Şüpheli bir durum olursa o size haber verir.
 
-## 🌍 Diller / Languages
+- **Hesap, sunucu ve abonelik yok.** Telefonlarınız doğrudan birbiriyle haberleşir.
+- **İnternetsiz çalışır.** İnternet yalnızca isteğe bağlı Discord ve Telegram bağlantıları için gerekir.
+- **Açık kaynak, reklamsız ve takipsiz.** Fotoğraflar ve geçmiş telefonunuzda şifreli saklanır.
 
-Varsayılan dil **İngilizce**dir; uygulama telefonun sistem diline göre otomatik yerelleşir:
+## Ekran görüntüleri
 
-🇬🇧 English (default) · 🇹🇷 Türkçe · 🇩🇪 Deutsch · 🇪🇸 Español · 🇫🇷 Français · 🇸🇦 العربية
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="img/tr/sms.png" alt="konum, alarm, kilit ve foto komutlarını ve yanıtlarını gösteren SMS konuşması"><br><b>SMS ile yönetin</b><br><sub>Örnek konuşma</sub></td>
+    <td align="center" width="33%"><img src="img/tr/siren.png" alt="PIN isteyen kırmızı, tam ekran siren"><br><b>Siren</b><br><sub>Yalnızca PIN ile durur</sub></td>
+    <td align="center" width="33%"><img src="img/tr/main.png" alt="Bütün koruma satırları işaretli ana ekran"><br><b>Durum tek bakışta</b><br><sub>Eksik satıra dokunup düzeltin</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="img/tr/wizard.png" alt="SMS iznini açıklayan kurulum adımı"><br><b>Adım adım kurulum</b><br><sub>Her izin açıklanır</sub></td>
+    <td align="center"><img src="img/tr/notifications.png" alt="Her olay için SMS kutusu olan bildirim ayarları"><br><b>Uyarıları siz seçin</b><br><sub>Her olay için ayrı ayrı</sub></td>
+    <td align="center"><img src="img/tr/main-dark.png" alt="Karanlık modda ana ekran"><br><b>Karanlık mod</b><br><sub>Telefonunuza uyar</sub></td>
+  </tr>
+</table>
 
-SMS komutları **her dilde çalışır**: hem İngilizce (`locate`, `alarm`, `stop`, `lock`, `wipe`, `photo`, `info`, `hide`, `show`, `ring`) hem Türkçe (`konum`, `alarm`, `durdur`, `kilit`, `sil`, `foto`, `bilgi`, `gizle`, `ac`, `ses`) anahtar kelimeleri kabul edilir — böylece telefonun dili ne olursa olsun komutlar bozulmaz.
+## Özellikler
 
-## ✨ Özellikler
-
-| Özellik | Açıklama |
+| Komutunuzla | Kendiliğinden |
 |---|---|
-| 📍 Uzaktan konum | SMS ile harita bağlantısı; `takip` ile düzenli konum |
-| 🔔 SIM değişikliği | Yeni SIM takılınca konumla birlikte uyarı |
-| 🚨 Siren | Alarm kanalından çalar, sessiz modda da duyulur |
-| 📸 Hırsız fotoğrafı | Uygulamada veya ekran kilidinde 3 yanlış denemede ön kamera fotoğrafı |
-| 🔌 Başıboş bırakma modu | Şarj kablosu çekilince veya telefon hareket edince siren ve uyarı |
-| 🔋 Pil, kapanma ve yeniden başlatma uyarıları | Son veya güncel konumla |
-| 🎚️ Bildirim ayarları | Her olay için SMS, bot, ikisi veya hiçbiri seçilebilir. Kapanma ve yeniden başlatma SMS'i varsayılan olarak kapalıdır |
-| 🔒 Uzaktan kilit ve silme | Cihaz yöneticisi yetkisiyle |
-| 🗂 Olay geçmişi | Telefonda 30 gün şifreli saklanır, CSV olarak aktarılır |
-| 💬 Discord ve Telegram (isteğe bağlı) | Kendi botunuzla uyarı ve fotoğraf alın, komut gönderin |
-| 👥 Güvenilir numaralar | En fazla üç numara, ülke kodu otomatik eklenir |
+| 📍 **Konum:** harita bağlantısı, tek sefer veya düzenli aralıklarla | 🔔 **Yeni SIM kart:** konumla birlikte uyarı |
+| 🚨 **Siren:** sessiz modda bile çalar | 📸 **Hırsız fotoğrafı:** 3 hatalı kilit açma veya yanlış PIN'den sonra |
+| 📸 **Fotoğraf:** ön kamerayla | 🔌 **Başıboş bırakma modu:** şarjdan çekilince veya hareket edince siren |
+| 🔒 **Kilit:** ekranı kilitler | 🔋 **Pil azaldı:** konumla birlikte uyarı |
+| 💣 **Silme:** bütün verileri siler | 🛡️ **Kurcalama:** yönetici yetkisi kaldırılmak istenince uyarı |
 
-## 📲 Kurulum
+**Ayrıca**
 
-1. [Releases](https://github.com/l1ve709/PhoneGuard/releases) sayfasından son APK'yı indirip açın
-2. "Bilinmeyen uygulamaları yükle" iznini verin
-3. **PIN** (6–12 hane) ve en az bir **güvenilir numara** kaydedin
-4. Kurulum sihirbazı izinleri tek tek açıklayarak ister. ❌ işaretli satırlardan daha sonra devam edebilirsiniz
-5. **Deneme uyarısı gönder** ve **Deneme fotoğrafı çek** ile kontrol edin
-6. Samsung'da uygulamayı *Asla uykuya geçmeyen uygulamalar* listesine ekleyin
+- En fazla üç güvenilir numara, ülke kodu otomatik eklenir
+- Her olay için SMS, bot, ikisi birden veya hiçbiri seçilebilir
+- Olaylar ve fotoğraflar 30 gün şifreli saklanır, geçmiş CSV olarak dışa aktarılabilir
+- PIN tahminine karşı koruma: kolay PIN'ler reddedilir, tekrarlanan yanlış denemeler engellenir
 
-Android 13+ bir ayarın *kısıtlı* olduğunu söylerse PhoneGuard'ın sistemdeki *Uygulama bilgileri* sayfasında ⋮ → *Kısıtlanmış ayarlara izin ver*'i seçin.
+## Kurulum
 
-**Google Play Protect kurulumu engellerse:** PhoneGuard, SMS komutları için SMS alma izni ister ve Google bu izni riskli sayar. Bu durumda telefonda *USB hata ayıklama*'yı açıp bilgisayardan `adb install PhoneGuard-vX.Y.Z.apk` ile kurabilirsiniz. Ardından USB hata ayıklamayı kapatın. Yalnızca bu deponun Releases sayfasındaki APK'yı kullanın.
+1. APK'yı [**Releases**](https://github.com/l1ve709/PhoneGuard/releases/latest) sayfasından indirip açın. Android sorarsa *Bilinmeyen uygulamaları yükle* iznini verin.
+2. Bir **PIN** (6–12 hane) belirleyin ve en az bir **güvenilir numara** ekleyin.
+3. Kurulum sihirbazını izleyin. Daha sonra ❌ işaretli bir satıra dokunarak devam edebilirsiniz.
+4. **Deneme uyarısı gönder** ve **Deneme fotoğrafı çek** ile her şeyin çalıştığını kontrol edin.
 
-## 💬 Discord ve Telegram
+> [!TIP]
+> **Samsung:** PhoneGuard'ı *Ayarlar → Pil → Arka plan kullanım sınırları → Asla uykuya geçmeyen uygulamalar* listesine de ekleyin. Aksi hâlde One UI uygulamayı bir süre sonra durdurabilir.
 
-Uygulamadaki *Bağlantılar* ekranından kendi botunuzu bağlayın. Bota özel mesajla PIN'siz komut yazabilirsiniz (`konum`, `foto`, `alarm`). `durdur`, `gizle` ve `sil` için başına PIN yazmanız gerekir. Telefon uykudayken komutun ulaşması on dakika veya daha uzun sürebilir. Yalnızca PhoneGuard için yeni bir bot oluşturun.
+**Güncelleme:** Yeni sürümü eskisinin üzerine kurun. Ayarlarınız korunur.
 
-## 📱 SMS Komutları
+### Google Play Protect kurulumu engellerse
 
-Tüm komutlar PIN ile başlar. Örnek: PIN'iniz `482913` ise (İngilizce ve Türkçe karşılıklar):
+Play Protect, uygulamanın hassas verilere erişebileceğini söyleyip kurulumu engelleyebilir. Google, SMS alabilen ve tarayıcıdan veya mesajlaşma uygulamasından indirilen uygulamaları [riskli sayar](https://developers.google.com/android/play-protect/warning-dev-guidance). PhoneGuard'ın komutları bu izin olmadan çalışmaz. Bu durumda bilgisayardan kurmak işe yaradı:
 
-```
-482913 konum / locate      → 📍 harita bağlantısı
-482913 takip 15 / track 15 → 15 dakikada bir konum, 12 kez (5–120 dk)
-482913 takipdur / untrack  → takibi durdurur
-482913 alarm               → 🚨 siren başlatır (sessiz modda bile)
-482913 durdur / stop       → sireni ve başıboş bırakma modunu kapatır
-482913 kilit / lock        → ekranı kilitler
-482913 sil / wipe          → 💣 fabrika ayarlarına döner
-482913 foto / photo        → 📸 ön kamera fotoğrafı çeker
-482913 bilgi / info        → pil, operatör ve koruma durumu
-482913 gizle / hide        → uygulama simgesini gizler
-482913 ac / show           → uygulama simgesini geri getirir
-482913 ses / ring          → zil sesini açar
-```
+1. Geliştirici seçeneklerinden *USB hata ayıklama*'yı açıp telefonu bilgisayara bağlayın.
+2. `adb install PhoneGuard-vX.Y.Z.apk` komutunu çalıştırın ([adb'yi indirin](https://developer.android.com/tools/releases/platform-tools)).
+3. USB hata ayıklamayı yeniden kapatın.
 
-## 🔨 Derleme
+Bunu yalnızca bu depodan indirdiğiniz APK ile yapın ve dosyayı aynı sürümdeki `SHA256SUMS.txt` ile karşılaştırın.
 
-Gereksinim: JDK 17, Android SDK (platform 34, build-tools 34)
+<details>
+<summary><b>Android "Kısıtlanmış ayar" diyorsa</b></summary>
+<br>
+
+Android 13 ve sonrasında PhoneGuard'ın sistemdeki *Uygulama bilgileri* sayfasını açın, ⋮ simgesine dokunup *Kısıtlanmış ayarlara izin ver*'i seçin. Sonra kuruluma devam edin.
+</details>
+
+### Gereksinimler
+
+- Android 8.0 veya üzeri. Her sürüm Android 8, 12 ve 14 emülatörlerinde otomatik test edilir.
+- SMS gönderebilen bir SIM kart ve ikinci bir telefon. SMS atabilen her telefon olur.
+
+## Komutlar
+
+PIN'inizi ve komutu SMS ile gönderin. PIN `482913` ise:
+
+| SMS | Ne olur |
+|---|---|
+| `482913 konum` | Harita bağlantısı gönderir |
+| `482913 takip 15` | 15 dakikada bir, 12 kez konum gönderir (5–120 dakika) |
+| `482913 takipdur` | Takibi durdurur |
+| `482913 alarm` | Sireni başlatır, en fazla 30 dakika çalar |
+| `482913 durdur` | Sireni durdurur ve başıboş bırakma modunu kapatır |
+| `482913 foto` | Ön kamerayla fotoğraf çeker |
+| `482913 kilit` | Ekranı kilitler |
+| `482913 ses` | Zil sesini açar |
+| `482913 bilgi` | Pil, operatör ve koruma durumunu gönderir |
+| `482913 gizle` / `ac` | Uygulama simgesini gizler veya geri getirir |
+| `482913 sil` | **Telefonu sıfırlar.** Geri alınamaz |
+
+SMS komutuyla çekilen fotoğraflar telefonda kalır. Başka yerden görmek için bir bot bağlayın.
+
+<details>
+<summary><b>İngilizce komutlar</b></summary>
+<br>
+
+Telefonun dili ne olursa olsun bunlar da çalışır: `locate`, `track`, `untrack`, `alarm`, `stop`, `photo`, `lock`, `ring`, `info`, `hide`, `show`, `wipe`.
+</details>
+
+## Discord ve Telegram
+
+Kendi botunuzu bağlayarak uyarıları **ve fotoğrafları** alabilir, özel mesajla komut gönderebilirsiniz. İkisi de isteğe bağlıdır. Uygulama, *Bağlantılar* ekranında her adımı açıklar.
+
+- Çoğu komut PIN'siz çalışır: `konum`, `foto`, `alarm`, …
+- `durdur`, `gizle` ve `sil` için PIN gerekir (`482913 durdur`), çünkü sohbetinizi başkası da açabilir.
+- Yalnızca girdiğiniz kullanıcı kimliğinden gelen komutlar kabul edilir.
+- Ulaşmayan uyarılar, bağlantı geri gelince yeniden gönderilir.
+
+> [!IMPORTANT]
+> **Yalnızca PhoneGuard için yeni bir bot** oluşturun. Bot token'ı, çalınabilecek bir telefonda saklanır. Token'ı istediğiniz zaman iptal edebilirsiniz.
+
+Telefon uykudayken bot komutunun ulaşması on dakika veya daha uzun sürebilir. Acil durumda SMS kullanın.
+
+## Android'in izin vermedikleri
+
+Bu sınırları uygulamaya ihtiyacınız olmadan önce bilmeniz iyi olur:
+
+- **Yeniden başlatmadan sonra komutlar**, ekran kilidi ilk kez açılana kadar çalışmaz. SIM uyarıları bunu beklemez.
+- **Yeniden başlatmadan sonra fotoğraf**, Android 11 ve sonrasında PhoneGuard bir kez açılana kadar çekilemez. Kameranın hazır olup olmadığını `bilgi` komutu söyler.
+- **Ekran şifresini** uygulamalar değiştiremez.
+- **Kapalı bir telefona** hiçbir uygulama ulaşamaz.
+- **SMS şifreli değildir** ve her komut PIN'inizi içerir. Başka yerde kullanmadığınız bir PIN seçin ve *Yalnızca güvenilir numaralardan komut kabul et* seçeneğini açın.
+
+## İzinler
+
+| İzin | Neden |
+|---|---|
+| SMS | Komut almak ve uyarı göndermek için. Diğer mesajlar saklanmaz ve iletilmez |
+| Her zaman konum | Telefonu kimse kullanmıyorken de bulabilmek için |
+| Kamera | Hırsız fotoğrafı için |
+| Telefon | SIM kartın değiştiğini anlamak için. PhoneGuard arama yapmaz |
+| Cihaz yöneticisi | Telefonu kilitlemek, sıfırlamak ve hatalı kilit açmaları fark etmek için |
+| İnternet | Yalnızca kendi Discord veya Telegram botunuz için |
+
+Verilerinizin nasıl korunduğu: [SECURITY.md](../SECURITY.md) (İngilizce)
+
+## Sık sorulan sorular
+
+<details>
+<summary><b>Hırsız telefonu yeniden başlatırsa ne olur?</b></summary>
+<br>
+
+Hiçbir uygulama tuşlarla yeniden başlatmayı engelleyemez. PhoneGuard kendiliğinden yeniden çalışır ve SIM kartı kontrol eder. Yeniden başlatma ve kapanmayı da bildirebilir. Bunun SMS'i varsayılan olarak kapalıdır, *Bildirim ayarları*'ndan açabilirsiniz.
+</details>
+
+<details>
+<summary><b>Güvenli Mod engellenebilir mi?</b></summary>
+<br>
+
+Evet, PhoneGuard *cihaz sahibi* yapılırsa. Bunun için telefonda hesap olmamalıdır, en kolayı yeni sıfırlanmış bir telefondur:
 
 ```bash
-# 1) imzalama anahtarı üret
+adb shell dpm set-device-owner com.ediz.koruma/.AdminReceiver
+```
+
+Ardından PhoneGuard'ı bir kez açın. Güvenli Mod'u kendiliğinden engeller.
+</details>
+
+<details>
+<summary><b>Neden Google Play'de yok?</b></summary>
+<br>
+
+Google Play, SMS ve arka planda konum kullanan uygulamaları kısıtlar. PhoneGuard ikisine de ihtiyaç duyar.
+</details>
+
+<details>
+<summary><b>APK'nın bu kaynak koddan derlendiğini nasıl bilebilirim?</b></summary>
+<br>
+
+Her sürümü GitHub Actions bu depodan derler, [derleme kayıtları](https://github.com/l1ve709/PhoneGuard/actions/workflows/release.yml) herkese açıktır. İsterseniz [kendiniz de derleyebilirsiniz](#kaynaktan-derleme).
+</details>
+
+<details>
+<summary><b>Başkasının telefonuna kurabilir miyim?</b></summary>
+<br>
+
+Yalnızca sahibinin bilgisi ve açık rızasıyla. Aksi birçok ülkede suçtur.
+</details>
+
+## Kaynaktan derleme
+
+JDK 17 ve Android SDK (platform 34) gerekir.
+
+```bash
+# 1. İmzalama anahtarı oluşturun
 keytool -genkeypair -v -keystore app/koruma.keystore -alias koruma \
   -keyalg RSA -keysize 2048 -validity 10950 \
-  -storepass SIFRENIZ -keypass SIFRENIZ \
-  -dname "CN=PhoneGuard"
+  -storepass SIFRENIZ -keypass SIFRENIZ -dname "CN=PhoneGuard"
 
-# 2) imzalama bilgilerini repoya dahil olmayan dosyaya yaz
+# 2. Gradle'a tanıtın. Git iki dosyayı da yok sayar
 cat > koruma-signing.properties <<EOF
 storeFile=app/koruma.keystore
 storePassword=SIFRENIZ
@@ -89,34 +216,18 @@ keyAlias=koruma
 keyPassword=SIFRENIZ
 EOF
 
-# 3) derle
+# 3. Derleyin: app/build/outputs/apk/release/app-release.apk
 ./gradlew assembleRelease
-# Çıktı: app/build/outputs/apk/release/app-release.apk
 ```
 
-> `koruma-signing.properties` ve keystore dosyası `.gitignore` ile hariç tutulur; repoya asla şifre/anahtar commit etmeyin.
+## Katkı
 
-## ⚠️ Sınırlar ve Yasal Not
+Hata bildirimleri, çeviriler ve pull request'ler memnuniyetle karşılanır. [CONTRIBUTING.md](../CONTRIBUTING.md) ile başlayın, güvenlik açıklarını [SECURITY.md](../SECURITY.md) dosyasında anlatıldığı gibi bildirin.
 
-- Yeniden başlatmadan sonra SMS komutları, ekran kilidi ilk kez açılana kadar işlenmez. SIM uyarıları ve açtıysanız yeniden başlatma SMS'i bunu beklemez.
-- Android 11+ sürümlerde uzaktan fotoğraf, yeniden başlatmadan sonra PhoneGuard bir kez açılana kadar çalışmaz.
-- Android 8'den beri uygulamalar ekran şifresini değiştiremez.
-- SMS güvenli bir kanal değildir: komutlar PIN'inizi düz metin olarak taşır. Başka yerde kullanmadığınız bir PIN seçin.
-- Bu araç **yalnızca kendi cihazınızı** veya açık rızasıyla sahip olduğunuz cihazları korumak içindir. Sahibinin bilgisi ve rızası dışında bir cihaza kurmak, izlemek veya uzaktan kontrol etmek çoğu ülkede suçtur (KVKK, GDPR, TCK vb.). Geliştirici kötüye kullanımdan sorumlu tutulamaz.
+Uygulama Türkçe, İngilizce, Almanca, İspanyolca, Fransızca ve Arapça kullanılabilir. Yeni bir dil eklemek için [`values/strings.xml`](../app/src/main/res/values/strings.xml) dosyasını çevirin.
 
-## 📁 Yapı
+PhoneGuard işinize yaradıysa bir ⭐ başkalarının da bulmasına yardımcı olur.
 
-```
-app/src/main/java/com/ediz/koruma/
-├── GuardService.java       → sürekli çalışan koruma servisi (SIM, kapanma, şarj, hareket, konum)
-├── SmsCommandReceiver.java → SMS komutları ve deneme sınırı
-├── CommandParser.java      → SMS metnini komuta çevirir
-├── MainActivity.java       → kurulum, durum ve ayarlar
-├── EventsActivity.java     → olay geçmişi
-├── EventLog.java, Crypto.java → şifreli kayıt
-├── Chat.java, Discord.java, Telegram.java → isteğe bağlı bot bağlantıları
-├── Commands.java           → SMS ve bot komutlarını yürütür
-├── SetupActivity.java      → izin sihirbazı
-├── PhotoCapture.java, Siren.java, SimMonitor.java, LocationHelper.java
-└── PinHasher.java, AttemptLimiter.java, MotionDetector.java → birim testli çekirdek
-```
+## Lisans ve sorumlu kullanım
+
+[MIT](../LICENSE). PhoneGuard'ı yalnızca size ait olan veya korumak için açık izin aldığınız cihazlarda kullanın. Başkasının telefonuna rızası olmadan kurmak suç olabilir (TCK, KVKK). Geliştiriciler kötüye kullanımdan sorumlu değildir.
