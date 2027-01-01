@@ -279,7 +279,6 @@ def screenshots(apk, lang):
     tap("btnRemote")
     fill("etRemoteNumber", "2025550123")
     fill("etRemoteKey", "GEZDGNBVGY3TQOJQ")
-    shell("input keyevent BACK")
     tap("btnRemoteSave")
     time.sleep(3)
     adb_png("remote")
@@ -441,7 +440,6 @@ def one_time_codes():
     assert find("swCodesOnly")[0].get("enabled") == "false", "codes can be required before one has worked"
     now = phone_step()
     fill("etCode", code(key, now))
-    shell("input keyevent BACK")  # keyboard
     tap("btnCheckCode")
     box = find("swCodesOnly")[0]
     assert box.get("enabled") == "true", "a correct code was refused"
@@ -487,7 +485,6 @@ def remote_control():
     tap("btnRemote")
     fill("etRemoteNumber", "2025550123")
     fill("etRemoteKey", "GEZDGNBVGY3TQOJQ")
-    shell("input keyevent BACK")  # keyboard
     tap("btnRemoteSave")
     adb_png("5-remote")
     tap("cmdLocate")
