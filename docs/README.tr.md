@@ -230,7 +230,7 @@ Yalnızca sahibinin bilgisi ve açık rızasıyla. Aksi birçok ülkede suçtur.
 
 ## Kaynaktan derleme
 
-JDK 17 ve Android SDK (platform 34) gerekir.
+JDK 17 veya üzeri ve Android SDK (platform 34) gerekir. JDK 21 ile çıkan APK, imza dışında yayınlanan sürümle aynıdır.
 
 ```bash
 # 1. İmzalama anahtarı oluşturun
