@@ -9,17 +9,17 @@ if (signingPropsFile.exists()) {
 }
 
 android {
-    namespace 'com.ediz.koruma'
+    namespace 'io.github.l1ve709.phoneguard'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.ediz.koruma"
+        applicationId "io.github.l1ve709.phoneguard"
         minSdk 26
         // Android 14 refuses a remote factory reset by a device admin that targets 34 or later
         //noinspection ExpiredTargetSdkVersion
         targetSdk 33
-        versionCode 8
-        versionName "3.0.0"
+        versionCode 9
+        versionName "4.0.0"
     }
 
     signingConfigs {

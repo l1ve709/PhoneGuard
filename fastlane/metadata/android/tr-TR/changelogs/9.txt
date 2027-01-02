@@ -1,0 +1,2 @@
+- Paket adı değişti. Önce eski PhoneGuard'ı kaldırın, sonra bunu kurup ayarlayın
+- Yayınlanan APK kaynak koddan birebir yeniden üretilebilir

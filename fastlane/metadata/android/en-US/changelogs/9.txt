@@ -1,0 +1,2 @@
+- New package name. Uninstall the old PhoneGuard first, then set up this one
+- Release builds can be reproduced from source
