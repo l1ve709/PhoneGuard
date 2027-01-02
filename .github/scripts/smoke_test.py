@@ -442,6 +442,7 @@ def commands():
 
 def one_time_codes():
     step("one-time codes")
+    time.sleep(10)  # a banner for the last SMS could cover the button
     open_app()
     tap("btnCodes")
     tap("btnCreateKey")
@@ -483,6 +484,7 @@ def one_time_codes():
     wait("siren screen closed", lambda: not siren_screen())
     shell("su 0 date @$(($(date +%s) - 259200))", check=False)
     shell("settings put global auto_time 1")
+    time.sleep(10)
 
     open_app()
     tap("btnCodes")
