@@ -3,9 +3,13 @@
 
 commands: SMS commands and alarms. reboot: restart of protection, then a factory reset.
 """
+import base64
 import glob
+import hashlib
+import hmac
 import os
 import re
+import struct
 import subprocess
 import sys
 import time
@@ -164,6 +168,17 @@ def history():
     return text
 
 
+def code(key, step):
+    """One-time code as an authenticator app calculates it (RFC 6238)."""
+    h = hmac.new(base64.b32decode(key), struct.pack(">Q", step), hashlib.sha1).digest()
+    o = h[19] & 15
+    return f"{(struct.unpack('>I', h[o:o + 4])[0] & 0x7fffffff) % 1000000:06d}"
+
+
+def phone_step():
+    return int(shell("date +%s").split()[0]) // 30
+
+
 def crashes():
     log = adb("logcat", "-d", "-b", "crash", check=False)
     return log if PKG in log else ""
@@ -260,6 +275,13 @@ def screenshots(apk, lang):
         adb_png(name)
         shell("input keyevent BACK")
         time.sleep(1)
+    restart()
+    tap("btnRemote")
+    fill("etRemoteNumber", "2025550123")
+    fill("etRemoteKey", "GEZDGNBVGY3TQOJQ")
+    tap("btnRemoteSave")
+    time.sleep(3)
+    adb_png("remote")
     home()
     shell("input keyevent SLEEP")
     time.sleep(3)
@@ -385,6 +407,27 @@ def commands():
         shell("input keyevent WAKEUP; wm dismiss-keyguard")
         time.sleep(2)
 
+    step("location is switched back on")
+    shell(f"pm grant {PKG} android.permission.WRITE_SECURE_SETTINGS")
+    if int(shell("getprop ro.build.version.sdk")) < 28:
+        # Android 8 derives the mode from this list, and the shell can only change the list
+        shell("settings put secure location_providers_allowed -gps")
+        shell("settings put secure location_providers_allowed -network")
+        setting, off = "location_providers_allowed", ("", "null")
+    else:
+        shell("settings put secure location_mode 0")
+        setting, off = "location_mode", ("0",)
+
+    def located():
+        return shell(f"settings get secure {setting}").strip() not in off
+    time.sleep(2)
+    assert not located(), "location is still on"
+    sms(OWNER, f"{PIN} locate")
+    wait("location on", located)
+
+    one_time_codes()
+    remote_control()
+
     step("a trusted sender is blocked after five wrong PINs")
     for _ in range(5):
         sms(OWNER, "111111 info")
@@ -395,6 +438,83 @@ def commands():
 
     assert not crashes(), crashes()
     save_log("logcat")
+
+
+def one_time_codes():
+    step("one-time codes")
+    open_app()
+    tap("btnCodes")
+    tap("btnCreateKey")
+    key = find("tvKey")[0].get("text").replace(" ", "")
+    assert re.fullmatch("[A-Z2-7]{16}", key), "no key shown"
+    assert find("swCodesOnly")[0].get("enabled") == "false", "codes can be required before one has worked"
+    now = phone_step()
+    fill("etCode", code(key, now))
+    tap("btnCheckCode")
+    box = find("swCodesOnly")[0]
+    assert box.get("enabled") == "true", "a correct code was refused"
+    tap("swCodesOnly")
+    shell("input keyevent BACK")
+    home()
+
+    sms(OWNER, f"{PIN} alarm")
+    wait("hint that a code is needed", lambda: "only one-time codes" in sent())
+    assert not siren(), "the PIN still works by SMS"
+    sms(OWNER, f"{code(key, now)} alarm")  # used in the app before
+    time.sleep(5)
+    assert not siren(), "a used code was accepted"
+    sms(OWNER, f"{code(key, now + 1)} alarm")
+    wait("siren on with a code", siren)
+    sms(OWNER, f"{code(key, now + 2)} stop")
+    wait("siren off", lambda: not siren())
+    wait("siren screen closed", lambda: not siren_screen())
+    sms(OWNER, f"{code(key, now + 1)} alarm")
+    time.sleep(5)
+    assert not siren(), "a recorded message could be sent again"
+
+    open_app()
+    tap("btnCodes")
+    tap("btnDeleteKey")
+    press("android:id/button1")
+    assert find("btnCreateKey"), "key not deleted"
+    shell("input keyevent BACK")
+
+
+def press(resource):
+    for n in nodes():
+        if n.get("resource-id") == resource:
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+            shell(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+            time.sleep(1)
+            return
+    raise AssertionError(f"not on the screen: {resource}")
+
+
+def remote_control():
+    step("remote control opens a finished SMS")
+    open_app()
+    tap("btnRemote")
+    fill("etRemoteNumber", "2025550123")
+    fill("etRemoteKey", "GEZDGNBVGY3TQOJQ")
+    tap("btnRemoteSave")
+    adb_png("5-remote")
+    tap("cmdLocate")
+    wait("messaging app opened", lambda: PKG not in focus())
+    time.sleep(4)
+    adb_png("6-message")
+    now, texts = phone_step(), "\n".join(n.get("text") or "" for n in nodes())
+    print(texts)
+    codes = [code("GEZDGNBVGY3TQOJQ", now + i) for i in range(-4, 2)]
+    # The messaging app of an emulator may show its own welcome screen first
+    if "locate" in texts:
+        assert any(f"{c} locate" in texts for c in codes), "wrong code in the message"
+    home()
+
+
+def focus():
+    dump = shell("dumpsys activity activities", check=False)
+    m = re.search(r"(?:mResumedActivity|topResumedActivity|ResumedActivity)[:=]\s*(\S.*)", dump)
+    return m.group(1) if m else PKG
 
 
 def reboot_and_wipe(api):

@@ -9,6 +9,10 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Looper;
+import android.provider.Settings;
+import android.util.Log;
+
+import androidx.core.location.LocationManagerCompat;
 
 /** Callers go through hasPermission(); a permission revoked meanwhile is caught where it is used. */
 @SuppressLint("MissingPermission")
@@ -20,6 +24,23 @@ public class LocationHelper {
 
     public static boolean hasPermission(Context c) {
         return c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean isOff(Context c) {
+        return !LocationManagerCompat.isLocationEnabled(c.getSystemService(LocationManager.class));
+    }
+
+    /** Switches location back on. Works only if the owner has granted the permission once from a computer. */
+    @SuppressWarnings("deprecation")
+    static void turnOn(Context c) {
+        if (!isOff(c) || c.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+                != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            Settings.Secure.putInt(c.getContentResolver(), Settings.Secure.LOCATION_MODE,
+                    Settings.Secure.LOCATION_MODE_HIGH_ACCURACY);
+        } catch (RuntimeException e) {
+            Log.w("PhoneGuard", "Cannot switch location on", e);
+        }
     }
 
     public static String link(Location l) {
@@ -58,7 +79,7 @@ public class LocationHelper {
 
         new android.os.Handler(Looper.getMainLooper()).postDelayed(() -> {
             try { lm.removeUpdates(listener); } catch (Throwable ignored) { }
-            cb.onResult(best[0] != null ? link(best[0]) : c.getString(R.string.sms_no_fix));
+            cb.onResult(best[0] != null ? link(best[0]) : c.getString(isOff(c) ? R.string.sms_location_off : R.string.sms_no_fix));
         }, timeoutMs);
     }
 

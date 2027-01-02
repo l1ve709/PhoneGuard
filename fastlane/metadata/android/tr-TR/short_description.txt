@@ -1,0 +1,1 @@
+SMS ile hırsızlık koruması: konum, siren, kilit, silme. Hesap ve sunucu yok.

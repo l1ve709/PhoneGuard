@@ -44,7 +44,7 @@ final class Commands {
         long now = SystemClock.elapsedRealtime();
         if (!cmd.pin.isEmpty() || CommandParser.needsPin(cmd.action)) {
             if (CHAT_PINS.blocked(from, now)) { reply(c, from, R.string.chat_blocked); return; }
-            if (!Prefs.checkPin(c, cmd.pin)) {
+            if (!Prefs.checkPin(c, cmd.pin) && !Codes.accept(c, cmd.pin, System.currentTimeMillis())) {
                 if (!cmd.pin.isEmpty()) CHAT_PINS.fail(from, now);
                 reply(c, from, cmd.pin.isEmpty() ? R.string.chat_needs_pin : R.string.wrong_pin);
                 return;
@@ -59,9 +59,11 @@ final class Commands {
         DevicePolicyManager dpm = c.getSystemService(DevicePolicyManager.class);
         switch (cmd.action) {
             case LOCATE:
+                LocationHelper.turnOn(c);
                 guard(c, from, GuardService.LOCATE, from, null);
                 break;
             case TRACK: {
+                LocationHelper.turnOn(c);
                 int min = CommandParser.trackMinutes(cmd.arg);
                 guard(c, from, GuardService.TRACK, min + " " + from,
                         c.getString(R.string.sms_track_on, min, GuardService.TRACK_UPDATES));

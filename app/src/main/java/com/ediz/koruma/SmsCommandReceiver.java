@@ -14,6 +14,8 @@ public class SmsCommandReceiver extends BroadcastReceiver {
     /** A sender is ignored for a while after five wrong PINs, all unknown senders together after twenty. */
     private static final AttemptLimiter PER_SENDER = new AttemptLimiter(5, WINDOW_MS);
     private static final AttemptLimiter OVERALL = new AttemptLimiter(20, WINDOW_MS);
+    /** Several one-time codes are valid at any moment, so patient guessing has to be limited as well. */
+    private static final AttemptLimiter DAILY = new AttemptLimiter(60, 24 * 60 * 60 * 1000L);
 
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -26,7 +28,7 @@ public class SmsCommandReceiver extends BroadcastReceiver {
         if (from == null) return;
 
         CommandParser.Command cmd = CommandParser.parse(body.toString());
-        if (cmd != null) handle(c.getApplicationContext(), from, cmd);
+        if (cmd != null) handle(c.getApplicationContext(), from, cmd, parts[0].getTimestampMillis());
     }
 
     @SuppressWarnings("deprecation")
@@ -35,17 +37,20 @@ public class SmsCommandReceiver extends BroadcastReceiver {
         return false;
     }
 
-    private void handle(Context c, String from, CommandParser.Command cmd) {
+    private void handle(Context c, String from, CommandParser.Command cmd, long sentAt) {
         boolean trusted = isTrusted(c, from);
         if (!trusted && Prefs.on(c, Prefs.TRUSTED_ONLY)) return;
         // An unknown word after digits is most likely a verification code, not a command
         if (!trusted && cmd.action == CommandParser.Action.UNKNOWN) return;
 
         long now = SystemClock.elapsedRealtime();
-        if (PER_SENDER.blocked(from, now) || (!trusted && OVERALL.blocked(EVERYONE, now))) return;
-        if (!Prefs.checkPin(c, cmd.pin)) {
+        if (PER_SENDER.blocked(from, now) || (!trusted && (OVERALL.blocked(EVERYONE, now) || DAILY.blocked(EVERYONE, now)))) return;
+        boolean codesOnly = Codes.required(c);
+        if (!Codes.accept(c, cmd.pin, sentAt) && (codesOnly || !Prefs.checkPin(c, cmd.pin))) {
             if (cmd.action == CommandParser.Action.UNKNOWN) return;
             OVERALL.fail(EVERYONE, now);
+            DAILY.fail(EVERYONE, now);
+            if (codesOnly && trusted && Prefs.checkPin(c, cmd.pin)) Commands.reply(c, from, c.getString(R.string.codes_needed));
             if (PER_SENDER.fail(from, now) == 3) {
                 GuardService.run(c, GuardService.LOCATE_ALERT,
                         AlertType.WRONG_PIN + " " + c.getString(R.string.evt_wrong_sms, from));

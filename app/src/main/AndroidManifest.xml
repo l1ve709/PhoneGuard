@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.RECEIVE_SMS" />
     <uses-permission android:name="android.permission.SEND_SMS" />
@@ -17,7 +18,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
-    <!-- Only used for the optional Telegram delivery -->
+    <!-- Optional: switches location back on. Android never grants this by itself, only the owner can with adb -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
+    <!-- Only used for the optional Discord and Telegram connections -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
@@ -51,6 +54,9 @@
         <activity android:name=".SetupActivity" android:exported="false" />
         <activity android:name=".ConnectionsActivity" android:exported="false" android:windowSoftInputMode="stateHidden|adjustResize" />
         <activity android:name=".AlertSettingsActivity" android:exported="false" />
+        <activity android:name=".CodesActivity" android:exported="false" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity android:name=".RemoteActivity" android:exported="false" android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity android:name=".ScanActivity" android:exported="false" />
         <activity android:name=".EventsActivity" android:exported="false" />
         <activity
             android:name=".AlarmActivity"

@@ -13,7 +13,7 @@
 
 ### [Download the latest APK](https://github.com/l1ve709/PhoneGuard/releases/latest)
 
-[Installation](#installation) · [Commands](#commands) · [Discord and Telegram](#discord-and-telegram) · [Limits](#what-android-does-not-allow) · [FAQ](#faq)
+[Installation](#installation) · [Commands](#commands) · [One-time codes](#one-time-codes) · [Discord and Telegram](#discord-and-telegram) · [Limits](#what-android-does-not-allow) · [FAQ](#faq)
 
 </div>
 
@@ -23,6 +23,7 @@ PhoneGuard helps you find and protect a lost or stolen phone. Text it from any o
 
 - **No account, no server, no subscription.** Your phones talk to each other directly.
 - **Works without internet.** Only the optional Discord and Telegram connections need it.
+- **Intercepted messages are useless.** With [one-time codes](#one-time-codes), a command that someone else has read cannot be sent again.
 - **Open source, with no ads or trackers.** Photos and history are encrypted on your phone.
 
 ## Screenshots
@@ -38,6 +39,11 @@ PhoneGuard helps you find and protect a lost or stolen phone. Text it from any o
     <td align="center"><img src="docs/img/en/notifications.png" alt="Notification settings with an SMS checkbox for each event"><br><b>You choose the alerts</b><br><sub>Separately for each event</sub></td>
     <td align="center"><img src="docs/img/en/main-dark.png" alt="Main screen in dark mode"><br><b>Dark mode</b><br><sub>Follows your phone</sub></td>
   </tr>
+  <tr>
+    <td></td>
+    <td align="center"><img src="docs/img/en/remote.png" alt="Buttons for locate, siren, lock, photo and other commands to another phone"><br><b>Remote control</b><br><sub>Buttons instead of commands</sub></td>
+    <td></td>
+  </tr>
 </table>
 
 ## Features
@@ -52,6 +58,8 @@ PhoneGuard helps you find and protect a lost or stolen phone. Text it from any o
 
 **Also included**
 
+- **Remote control:** buttons on your second phone that prepare the SMS, no set-up or permissions needed there
+- **One-time codes** instead of the PIN, as in authenticator apps
 - Up to three trusted numbers, with the country code added automatically
 - Alerts by SMS, by bot, both or not at all, for each event
 - Encrypted history of all incidents and photos for 30 days, with CSV export
@@ -67,7 +75,7 @@ PhoneGuard helps you find and protect a lost or stolen phone. Text it from any o
 > [!TIP]
 > **Samsung:** also add PhoneGuard under *Settings → Battery → Background usage limits → Never sleeping apps*. Otherwise One UI may stop it after a while.
 
-**Updating?** Install the new version over the old one. Your settings are kept.
+**Updating?** Install the new version over the old one. Your settings are kept. [Obtainium](https://obtainium.imranr.dev) can tell you about new versions: add `https://github.com/l1ve709/PhoneGuard` there.
 
 ### If Google Play Protect blocks the installation
 
@@ -118,6 +126,16 @@ Photos taken by SMS command are kept on the phone. To receive them elsewhere, co
 They work on every phone, whatever its language: `konum`, `takip`, `takipdur`, `alarm`, `durdur`, `foto`, `kilit`, `ses`, `bilgi`, `gizle`, `ac`, `sil`.
 </details>
 
+## One-time codes
+
+An SMS with your PIN can be read by others, and whoever knows the PIN can wipe your phone. With one-time codes, each message contains a 6-digit code that works only once.
+
+1. On the phone you want to protect, open **One-time codes** and create a key.
+2. On your second phone, open **Control another phone** and scan it. Any authenticator app works as well: type its code instead of the PIN, for example `739201 locate`.
+3. Send a command or check one code. Then you can turn on **Accept only one-time codes by SMS**.
+
+Keep the key on a **second device**. If the codes exist only on the lost phone, they are lost with it. Both phones need the correct time; codes stay valid for about five minutes, and the network's time stamp is used for messages that arrive late.
+
 ## Discord and Telegram
 
 Connect your own bot to receive alerts **and photos**, and to send commands in a direct message. Both are optional. The app explains each step under *Connections*.
@@ -140,7 +158,8 @@ It is better to know these limits before you need the app:
 - **Photos after a restart** are unavailable on Android 11 and later until PhoneGuard has been opened once. `info` tells you whether the camera is ready.
 - **The screen passcode** cannot be changed by apps.
 - **A switched-off phone** cannot be reached by any app.
-- **SMS is not encrypted**, and every command contains your PIN. Use a PIN you use nowhere else, and turn on *Accept commands only from trusted numbers*.
+- **SMS is not encrypted**, and a command with your PIN can be read and repeated. Use [one-time codes](#one-time-codes), or at least a PIN you use nowhere else.
+- **Switching location on** is not allowed to ordinary apps. There is [a way with a computer](#can-it-switch-location-back-on).
 
 ## Permissions
 
@@ -152,6 +171,7 @@ It is better to know these limits before you need the app:
 | Phone | To notice a different SIM card. PhoneGuard makes no calls |
 | Device admin | To lock and wipe the phone, and to notice failed unlocks |
 | Internet | Only for your own Discord or Telegram bot |
+| Change secure settings | Optional, only to switch location back on. Android never grants it by itself |
 
 More about how your data is protected: [SECURITY.md](SECURITY.md)
 
@@ -163,6 +183,16 @@ More about how your data is protected: [SECURITY.md](SECURITY.md)
 
 Yes. No app can block a restart with the hardware buttons. PhoneGuard starts again by itself and checks the SIM card. It can also report restarts and shutdowns. By SMS this is off by default; you can turn it on under *Notification settings*.
 </details>
+
+### Can it switch location back on?
+
+Yes, if you allow it once from a computer with [adb](https://developer.android.com/tools/releases/platform-tools):
+
+```bash
+adb shell pm grant com.ediz.koruma android.permission.WRITE_SECURE_SETTINGS
+```
+
+`locate` and `track` then turn location on if the thief has turned it off. Without this step PhoneGuard tells you that location is off.
 
 <details>
 <summary><b>Can I block Safe Mode?</b></summary>

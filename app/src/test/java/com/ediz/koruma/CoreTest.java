@@ -8,7 +8,12 @@ import static org.junit.Assert.assertTrue;
 
 import com.ediz.koruma.CommandParser.Action;
 
+import com.google.zxing.common.BitMatrix;
+
 import org.junit.Test;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class CoreTest {
 
@@ -107,5 +112,66 @@ public class CoreTest {
         assertFalse(d.sample(4, 0, 9, 20400));
         assertFalse(d.sample(4, 1, 8, 20600));
         assertTrue(d.sample(3, 2, 8, 20800));
+    }
+
+    /** The key of the examples in RFC 6238. */
+    private static final String KEY = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+
+    @Test public void oneTimeCodesMatchTheStandard() {
+        assertEquals("287082", OneTimeCode.at(KEY, 59L / 30));
+        assertEquals("081804", OneTimeCode.at(KEY, 1111111109L / 30));
+        assertEquals("005924", OneTimeCode.at(KEY, 1234567890L / 30));
+        assertEquals("353130", OneTimeCode.at(KEY, 20000000000L / 30));
+    }
+
+    @Test public void oneTimeCodesWorkOnceAndExpire() {
+        long now = 1234567890000L, step = now / OneTimeCode.STEP_MS;
+        Set<Long> used = new HashSet<>();
+        String code = OneTimeCode.at(KEY, step);
+        assertEquals(step, OneTimeCode.find(KEY, code, now, used));
+        assertEquals(step, OneTimeCode.find(KEY, code, now + 4 * 60000, used));
+        assertEquals(-1, OneTimeCode.find(KEY, code, now + 10 * 60000, used));
+        used.add(step);
+        assertEquals(-1, OneTimeCode.find(KEY, code, now, used));
+        assertEquals(-1, OneTimeCode.find(KEY, "482913482913", now, used));
+    }
+
+    @Test public void commandsInARowGetDifferentCodes() {
+        long now = 1234567890000L, last = 0;
+        int n = 0;
+        Set<Long> used = new HashSet<>();
+        for (long s; (s = OneTimeCode.next(now, last)) >= 0; n++) {
+            assertTrue(s > last);
+            assertEquals(s, OneTimeCode.find(KEY, OneTimeCode.at(KEY, s), now, used));
+            used.add(s);
+            last = s;
+        }
+        assertTrue("only " + n, n >= 5);
+        assertEquals(now / OneTimeCode.STEP_MS, OneTimeCode.next(now, last + 1000000)); // clock was wrong before
+    }
+
+    @Test public void readsKeys() {
+        assertEquals(KEY, OneTimeCode.parseKey("gezd gnbv gy3t qojq gezd gnbv gy3t qojq"));
+        assertEquals(KEY, OneTimeCode.parseKey(OneTimeCode.uri(KEY, "Pixel 6 (Özel)")));
+        for (String s : new String[]{"", "482913", "https://example.com", "otpauth://totp/x?issuer=y"}) {
+            assertNull(s, OneTimeCode.parseKey(s));
+        }
+        String key = OneTimeCode.newKey();
+        assertEquals(key, OneTimeCode.parseKey(key));
+        assertNotEquals(key, OneTimeCode.newKey());
+    }
+
+    @Test public void qrCodeCanBeReadBack() throws Exception {
+        String uri = OneTimeCode.uri(KEY, "SM-G991B");
+        int w = 640, h = 480, size = 300;
+        BitMatrix m = QrCode.encode(uri, size);
+        byte[] picture = new byte[w * h * 3 / 2];
+        for (int i = 0; i < w * h; i++) {
+            int x = i % w - 150, y = i / w - 90;
+            boolean black = x >= 0 && y >= 0 && x < size && y < size && m.get(x, y);
+            picture[i] = (byte) (black ? 40 : 200);
+        }
+        assertEquals(uri, QrCode.decode(picture, w, h));
+        assertNull(QrCode.decode(new byte[w * h], w, h));
     }
 }

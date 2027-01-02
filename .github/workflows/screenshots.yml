@@ -1,6 +1,6 @@
 name: README screenshots
 
-# Takes pictures of the latest release. Download them from the run and run docs/img/src/render.js.
+# Takes pictures of the app built from this branch. Download them from the run and run docs/img/src/render.js.
 on:
   workflow_dispatch:
   pull_request:
@@ -20,10 +20,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get the latest release
-        run: gh release download --pattern 'PhoneGuard-*.apk'
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Build with a throwaway key
+        run: |
+          keytool -genkeypair -keystore app/ci.keystore -alias ci -keyalg RSA -keysize 2048 \
+            -validity 30 -storepass cibuild123 -keypass cibuild123 -dname "CN=PhoneGuard CI"
+          printf 'storeFile=app/ci.keystore\nstorePassword=cibuild123\nkeyAlias=ci\nkeyPassword=cibuild123\n' \
+            > koruma-signing.properties
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk PhoneGuard-screenshots.apk
 
       - name: Enable KVM
         run: |

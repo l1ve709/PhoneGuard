@@ -52,6 +52,9 @@ public class MainActivity extends BaseActivity {
                 () -> startActivity(new Intent(this, ConnectionsActivity.class))));
         findViewById(R.id.btnAlerts).setOnClickListener(v -> ifReady(
                 () -> startActivity(new Intent(this, AlertSettingsActivity.class))));
+        findViewById(R.id.btnRemote).setOnClickListener(v -> startActivity(new Intent(this, RemoteActivity.class)));
+        findViewById(R.id.btnCodes).setOnClickListener(v -> ifReady(
+                () -> startActivity(new Intent(this, CodesActivity.class))));
         findViewById(R.id.btnSave).setOnClickListener(v -> save());
 
         toggle(R.id.swUnlock, Prefs.UNLOCK_WATCH);
