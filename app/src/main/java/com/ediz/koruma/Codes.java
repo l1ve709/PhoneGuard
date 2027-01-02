@@ -15,8 +15,6 @@ final class Codes {
     static final String REMOTE = "remote_key";
     private static final String USED = "otp_used";
     private static final int KEEP_USED = 200;
-    /** Networks keep undelivered messages for a few days. */
-    private static final long MAX_DELAY_MS = 7 * 24 * 60 * 60 * 1000L;
 
     private Codes() { }
 
@@ -48,7 +46,7 @@ final class Codes {
 
     /**
      * Checks a code and makes sure that it cannot be used again. The network's time of sending counts as well:
-     * a phone that was switched off receives its messages late.
+     * messages can arrive late, and a thief could set the phone's clock to keep the owner's codes from working.
      */
     static synchronized boolean accept(Context c, String code, long sentAt) {
         if (!has(c, OWN)) return false;
@@ -58,7 +56,7 @@ final class Codes {
         for (String s : Prefs.getString(c, USED).split(",")) if (!s.isEmpty()) used.add(Long.parseLong(s));
         long now = System.currentTimeMillis();
         long step = OneTimeCode.find(key, code, now, used);
-        if (step < 0 && sentAt < now && sentAt > now - MAX_DELAY_MS) step = OneTimeCode.find(key, code, sentAt, used);
+        if (step < 0) step = OneTimeCode.find(key, code, sentAt, used);
         if (step < 0) return false;
         used.add(step);
         while (used.size() > KEEP_USED) used.pollFirst();

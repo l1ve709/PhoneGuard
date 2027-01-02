@@ -150,6 +150,16 @@ public class CoreTest {
         assertEquals(now / OneTimeCode.STEP_MS, OneTimeCode.next(now, last + 1000000)); // clock was wrong before
     }
 
+    @Test public void pausesAfterWrongPinsGetLonger() {
+        int[] minutes = {0, 0, 1, 0, 0, 2, 0, 0, 4, 0, 0, 8, 0, 0, 15, 0, 0, 15};
+        for (int i = 0; i < minutes.length; i++) assertEquals(minutes[i] * 60000L, PinPause.after(i + 1));
+        assertEquals(15 * 60000L, PinPause.after(3000));
+        assertEquals(0, PinPause.left(0, 0, 5));
+        assertEquals(40000, PinPause.left(100000, 60000, 120000));
+        assertEquals(0, PinPause.left(100000, 60000, 160000));
+        assertEquals(60000, PinPause.left(100000, 60000, 3000)); // restarted
+    }
+
     @Test public void readsKeys() {
         assertEquals(KEY, OneTimeCode.parseKey("gezd gnbv gy3t qojq gezd gnbv gy3t qojq"));
         assertEquals(KEY, OneTimeCode.parseKey(OneTimeCode.uri(KEY, "Pixel 6 (Özel)")));

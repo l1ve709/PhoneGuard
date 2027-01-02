@@ -76,7 +76,7 @@
     <string name="ev_exported">Exported. The file is not encrypted.</string>
     <string name="ev_export_failed">Export failed</string>
     <string name="wrong_pin">Wrong PIN</string>
-    <string name="pin_wait">Too many attempts. Wait one minute.</string>
+    <string name="pin_wait">Too many attempts. Wait %d min.</string>
     <string name="notif_guard">Protection is on</string>
     <string name="alert_fmt">🚨 PhoneGuard: %s</string>
     <string name="evt_reboot">the phone was restarted.</string>

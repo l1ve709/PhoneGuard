@@ -76,7 +76,7 @@
     <string name="ev_exported">Exportiert. Die Datei ist nicht verschlüsselt.</string>
     <string name="ev_export_failed">Export fehlgeschlagen</string>
     <string name="wrong_pin">Falsche PIN</string>
-    <string name="pin_wait">Zu viele Versuche. Warten Sie eine Minute.</string>
+    <string name="pin_wait">Zu viele Versuche. Warten Sie %d Min.</string>
     <string name="notif_guard">Schutz ist aktiv</string>
     <string name="alert_fmt">🚨 PhoneGuard: %s</string>
     <string name="evt_reboot">Das Telefon wurde neu gestartet.</string>
