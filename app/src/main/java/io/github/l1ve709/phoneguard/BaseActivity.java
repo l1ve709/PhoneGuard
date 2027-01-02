@@ -14,7 +14,6 @@ abstract class BaseActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         Session.started();
-        Prefs.migrate(this);
         if (needsPin() && Prefs.hasPin(this) && !Session.isUnlocked()) {
             startActivity(new Intent(this, PinActivity.class));
             finish();

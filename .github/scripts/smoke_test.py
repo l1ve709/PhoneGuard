@@ -192,21 +192,16 @@ def main():
     new = glob.glob("PhoneGuard-*.apk")[0]
     if sys.argv[1] == "screenshots":
         return screenshots(new, sys.argv[2])
-    old = "old/old.apk"
-    # The reboot part starts from the previous release to cover the update as well
-    upgrade = sys.argv[1] == "reboot" and os.path.exists(old)
-
-    step(f"install and start without any permission (update test: {upgrade})")
-    print(adb("install", old if upgrade else new, timeout=180))
+    step("install and start without any permission")
+    print(adb("install", new, timeout=180))
     open_app()
     adb_png("1-first-start")
     find("etPin")
 
-    if not upgrade:
-        wizard()
+    wizard()
 
     step("grant permissions and set up")
-    print(adb("install", "-r", "-g", old if upgrade else new, timeout=180))
+    print(adb("install", "-r", "-g", new, timeout=180))
     print(shell(f"dpm set-active-admin {PKG}/.AdminReceiver"))
     shell(f"dumpsys deviceidle whitelist +{PKG}")
     adb("emu", "geo", "fix", "28.9784", "41.0082")
@@ -215,10 +210,6 @@ def main():
     fill("etPin2", PIN)
     fill("etTrusted", OWNER)
     tap("btnSave")
-    if upgrade:
-        step("update from the previous release")
-        home()
-        print(adb("install", "-r", "-g", new, timeout=180))
     wait("guard service runs", guard)
     home()
     open_app()

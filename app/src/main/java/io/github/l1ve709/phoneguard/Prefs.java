@@ -2,7 +2,6 @@ package io.github.l1ve709.phoneguard;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.UserManager;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -12,24 +11,9 @@ import java.util.Set;
 /** Settings, kept in device-protected storage so alerts also work after a reboot, before the first unlock. */
 public class Prefs {
     private static final String FILE = "phoneguard";
-    private static final String OLD_FILE = "koruma_prefs";
 
     static SharedPreferences sp(Context c) {
         return c.createDeviceProtectedStorageContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
-    }
-
-    /** Takes over the settings of version 1.x and removes its plain-text PIN. Needs an unlocked phone. */
-    public static void migrate(Context c) {
-        if (!c.getSystemService(UserManager.class).isUserUnlocked()) return;
-        SharedPreferences old = c.getSharedPreferences(OLD_FILE, Context.MODE_PRIVATE);
-        if (old.getAll().isEmpty()) return;
-        String pin = old.getString("pin", "");
-        if (!hasPin(c) && pin.matches("\\d{" + PinHasher.MIN_LENGTH + "," + PinHasher.MAX_LENGTH + "}")) {
-            setPin(c, pin);
-            setTrusted(c, splitNumbers(old.getString("trusted", "")));
-            set(c, REBOOT_ALERT, old.getBoolean("reboot_alert", true));
-        }
-        c.deleteSharedPreferences(OLD_FILE);
     }
 
     public static boolean hasPin(Context c) { return sp(c).contains("pin_hash"); }

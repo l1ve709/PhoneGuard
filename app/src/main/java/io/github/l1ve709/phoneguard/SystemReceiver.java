@@ -8,7 +8,6 @@ import android.content.Intent;
 public class SystemReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
-        Prefs.migrate(c);
         if (!Prefs.hasPin(c)) return;
         switch (String.valueOf(i.getAction())) {
             case GuardService.CHAT_TICK:

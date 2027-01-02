@@ -7,8 +7,8 @@
 | 3.0.x   | ✅        |
 | 2.1.x   | ✅        |
 | 2.0.x   | ✅        |
-| 1.2.1   | ✅        |
-| < 1.2.1 | ❌ (cannot be installed) |
+| 4.0.0   | ✅        |
+| < 4.0.0 | ❌        |
 
 ## Reporting a vulnerability
 

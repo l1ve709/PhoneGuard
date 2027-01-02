@@ -116,16 +116,6 @@ jobs:
         with:
           name: PhoneGuard-APK
 
-      - name: Get the previous release for the update test
-        if: matrix.part == 'reboot'
-        run: |
-          mkdir old
-          curl -fsSL -o old/old.apk https://github.com/l1ve709/PhoneGuard/releases/download/v1.2.1/PhoneGuard-v1.2.1.apk
-          TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          cert() { "$TOOLS/apksigner" verify --print-certs "$1" | grep 'SHA-256 digest' | head -1; }
-          # Builds from forks are signed with another key and cannot update a release
-          [ "$(cert old/old.apk)" = "$(cert PhoneGuard-*.apk)" ] || rm old/old.apk
-
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
