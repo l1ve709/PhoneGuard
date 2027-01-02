@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21' # as F-Droid, so that both builds are identical
           cache: gradle
       - name: Unit tests and lint
         run: |
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21' # as F-Droid, so that both builds are identical
           cache: gradle
 
       - name: Check that the tag matches versionName
@@ -86,7 +86,8 @@ jobs:
           VERSION=$(sed -n 's/.*versionName "\(.*\)".*/\1/p' "$(find . -name build.gradle)")
           APK="PhoneGuard-v$VERSION.apk"
           SIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner"
-          "$SIGNER" sign --ks "$KEY" --ks-key-alias "$ALIAS" --ks-pass env:PASSWORD --key-pass env:PASSWORD \
+          # The option keeps the rest of the APK exactly as Gradle built it
+          "$SIGNER" sign --alignment-preserved --ks "$KEY" --ks-key-alias "$ALIAS" --ks-pass env:PASSWORD --key-pass env:PASSWORD \
             --out "$APK" "$(find . -name app-release-unsigned.apk)"
           "$SIGNER" verify --print-certs "$APK"
           sha256sum "$APK" | tee SHA256SUMS.txt

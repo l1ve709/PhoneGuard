@@ -230,7 +230,7 @@ Only with the owner's informed consent. Anything else is illegal in many countri
 
 ## Building from source
 
-You need JDK 17 and the Android SDK (platform 34).
+You need JDK 17 or later and the Android SDK (platform 34). With JDK 21 the result is identical to the release, apart from the signature.
 
 ```bash
 # 1. Create a signing key
