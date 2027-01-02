@@ -15,7 +15,7 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
-PKG = "com.ediz.koruma"
+PKG = "io.github.l1ve709.phoneguard"
 PIN = "482913"
 OWNER = "5551234567"
 STRANGER = "5559876543"

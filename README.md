@@ -77,6 +77,8 @@ PhoneGuard helps you find and protect a lost or stolen phone. Text it from any o
 
 **Updating?** Install the new version over the old one. Your settings are kept. [Obtainium](https://obtainium.imranr.dev) can tell you about new versions: add `https://github.com/l1ve709/PhoneGuard` there.
 
+**Coming from 3.0.0 or older?** The package name has changed to `io.github.l1ve709.phoneguard`, so Android treats the next version as a different app. Note your PIN, trusted numbers and bot settings, turn off PhoneGuard's device admin access, uninstall the old app, then install and set up the new one. One-time codes need a new key on both phones. Do not keep both apps: each would answer your commands.
+
 ### If Google Play Protect blocks the installation
 
 Play Protect may refuse with *"This app can request access to sensitive data"*. Google [treats apps as high-risk](https://developers.google.com/android/play-protect/warning-dev-guidance) if they can receive SMS and were downloaded with a browser or messenger. PhoneGuard needs that permission for its commands. Installing from a computer has worked in this case:
@@ -189,7 +191,7 @@ Yes. No app can block a restart with the hardware buttons. PhoneGuard starts aga
 Yes, if you allow it once from a computer with [adb](https://developer.android.com/tools/releases/platform-tools):
 
 ```bash
-adb shell pm grant com.ediz.koruma android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant io.github.l1ve709.phoneguard android.permission.WRITE_SECURE_SETTINGS
 ```
 
 `locate` and `track` then turn location on if the thief has turned it off. Without this step PhoneGuard tells you that location is off.
@@ -201,7 +203,7 @@ adb shell pm grant com.ediz.koruma android.permission.WRITE_SECURE_SETTINGS
 Yes, if PhoneGuard is the *device owner*. This needs a phone without accounts, ideally a freshly reset one:
 
 ```bash
-adb shell dpm set-device-owner com.ediz.koruma/.AdminReceiver
+adb shell dpm set-device-owner io.github.l1ve709.phoneguard/.AdminReceiver
 ```
 
 Then open PhoneGuard once. It blocks Safe Mode automatically.

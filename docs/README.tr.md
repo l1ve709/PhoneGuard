@@ -77,6 +77,8 @@ PhoneGuard, kaybolan veya çalınan telefonunuzu bulmanıza ve korumanıza yard�
 
 **Güncelleme:** Yeni sürümü eskisinin üzerine kurun. Ayarlarınız korunur. Yeni sürümlerden [Obtainium](https://obtainium.imranr.dev) ile haberdar olabilirsiniz: oraya `https://github.com/l1ve709/PhoneGuard` adresini ekleyin.
 
+**3.0.0 veya daha eski bir sürümden mi geçiyorsunuz?** Paket adı `io.github.l1ve709.phoneguard` oldu, bu yüzden Android sonraki sürümü ayrı bir uygulama sayar. PIN'inizi, güvenilir numaralarınızı ve bot ayarlarınızı not alın, PhoneGuard'ın cihaz yöneticisi yetkisini kapatın, eski uygulamayı kaldırın, sonra yenisini kurup ayarlayın. Tek kullanımlık kodlar için iki telefonda da yeni anahtar gerekir. İkisini birlikte tutmayın: komutlarınıza ikisi de cevap verir.
+
 ### Google Play Protect kurulumu engellerse
 
 Play Protect, uygulamanın hassas verilere erişebileceğini söyleyip kurulumu engelleyebilir. Google, SMS alabilen ve tarayıcıdan veya mesajlaşma uygulamasından indirilen uygulamaları [riskli sayar](https://developers.google.com/android/play-protect/warning-dev-guidance). PhoneGuard'ın komutları bu izin olmadan çalışmaz. Bu durumda bilgisayardan kurmak işe yaradı:
@@ -189,7 +191,7 @@ Hiçbir uygulama tuşlarla yeniden başlatmayı engelleyemez. PhoneGuard kendili
 Evet, bir kez bilgisayardan [adb](https://developer.android.com/tools/releases/platform-tools) ile izin verirseniz:
 
 ```bash
-adb shell pm grant com.ediz.koruma android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant io.github.l1ve709.phoneguard android.permission.WRITE_SECURE_SETTINGS
 ```
 
 Hırsız konumu kapattıysa `konum` ve `takip` komutları onu yeniden açar. Bu adımı yapmazsanız PhoneGuard size konumun kapalı olduğunu bildirir.
@@ -201,7 +203,7 @@ Hırsız konumu kapattıysa `konum` ve `takip` komutları onu yeniden açar. Bu 
 Evet, PhoneGuard *cihaz sahibi* yapılırsa. Bunun için telefonda hesap olmamalıdır, en kolayı yeni sıfırlanmış bir telefondur:
 
 ```bash
-adb shell dpm set-device-owner com.ediz.koruma/.AdminReceiver
+adb shell dpm set-device-owner io.github.l1ve709.phoneguard/.AdminReceiver
 ```
 
 Ardından PhoneGuard'ı bir kez açın. Güvenli Mod'u kendiliğinden engeller.
