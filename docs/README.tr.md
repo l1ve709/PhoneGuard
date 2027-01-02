@@ -158,7 +158,7 @@ Bu sınırları uygulamaya ihtiyacınız olmadan önce bilmeniz iyi olur:
 - **Yeniden başlatmadan sonra fotoğraf**, Android 11 ve sonrasında PhoneGuard bir kez açılana kadar çekilemez. Kameranın hazır olup olmadığını `bilgi` komutu söyler.
 - **Ekran şifresini** uygulamalar değiştiremez.
 - **Kapalı bir telefona** hiçbir uygulama ulaşamaz.
-- **SMS şifreli değildir**, PIN içeren bir komut okunup yeniden gönderilebilir. [Tek kullanımlık kod](#tek-kullanımlık-kodlar) kullanın veya en azından başka yerde kullanmadığınız bir PIN seçin.
+- **SMS şifreli değildir**, PIN içeren bir komut okunup yeniden gönderilebilir. Kaybolan telefonu elinde tutan kişi onu bildirim olarak bile görebilir. [Tek kullanımlık kod](#tek-kullanımlık-kodlar) kullanın veya en azından başka yerde kullanmadığınız bir PIN seçin.
 - **Konumu açmaya** sıradan uygulamaların izni yoktur. Bunun için [bilgisayarla yapılan bir yol](#konumu-geri-açabilir-mi) var.
 
 ## İzinler

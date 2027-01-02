@@ -76,7 +76,7 @@
     <string name="ev_exported">تم التصدير. الملف غير مشفّر.</string>
     <string name="ev_export_failed">فشل التصدير</string>
     <string name="wrong_pin">رمز خاطئ</string>
-    <string name="pin_wait">محاولات كثيرة. انتظر دقيقة واحدة.</string>
+    <string name="pin_wait">محاولات كثيرة جدًا. انتظر %d دقيقة.</string>
     <string name="notif_guard">الحماية مفعّلة</string>
     <string name="alert_fmt">🚨 PhoneGuard: %s</string>
     <string name="evt_reboot">تمت إعادة تشغيل الهاتف.</string>

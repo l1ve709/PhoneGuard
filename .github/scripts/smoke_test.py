@@ -472,6 +472,18 @@ def one_time_codes():
     time.sleep(5)
     assert not siren(), "a recorded message could be sent again"
 
+    step("codes work although someone has changed the clock")
+    shell("settings put global auto_time 0")
+    print(shell("su 0 date @$(($(date +%s) + 259200))", check=False))
+    assert phone_step() > time.time() // 30 + 8000, "the clock could not be changed"
+    sms(OWNER, f"{code(key, int(time.time()) // 30 + 4)} alarm")
+    wait("siren on with a wrong clock", siren)
+    sms(OWNER, f"{code(key, int(time.time()) // 30 + 5)} stop")
+    wait("siren off", lambda: not siren())
+    wait("siren screen closed", lambda: not siren_screen())
+    shell("su 0 date @$(($(date +%s) - 259200))", check=False)
+    shell("settings put global auto_time 1")
+
     open_app()
     tap("btnCodes")
     tap("btnDeleteKey")

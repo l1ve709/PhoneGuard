@@ -76,7 +76,7 @@
     <string name="ev_exported">Exporté. Le fichier n’est pas chiffré.</string>
     <string name="ev_export_failed">Échec de l’exportation</string>
     <string name="wrong_pin">PIN incorrect</string>
-    <string name="pin_wait">Trop de tentatives. Patientez une minute.</string>
+    <string name="pin_wait">Trop de tentatives. Attendez %d min.</string>
     <string name="notif_guard">La protection est active</string>
     <string name="alert_fmt">🚨 PhoneGuard : %s</string>
     <string name="evt_reboot">le téléphone a redémarré.</string>

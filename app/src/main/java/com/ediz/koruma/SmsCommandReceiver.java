@@ -16,6 +16,8 @@ public class SmsCommandReceiver extends BroadcastReceiver {
     private static final AttemptLimiter OVERALL = new AttemptLimiter(20, WINDOW_MS);
     /** Several one-time codes are valid at any moment, so patient guessing has to be limited as well. */
     private static final AttemptLimiter DAILY = new AttemptLimiter(60, 24 * 60 * 60 * 1000L);
+    /** Applies to trusted numbers too, since a sender can be forged. */
+    private static final AttemptLimiter DAILY_SENDER = new AttemptLimiter(20, 24 * 60 * 60 * 1000L);
 
     @Override
     public void onReceive(Context c, Intent intent) {
@@ -44,12 +46,14 @@ public class SmsCommandReceiver extends BroadcastReceiver {
         if (!trusted && cmd.action == CommandParser.Action.UNKNOWN) return;
 
         long now = SystemClock.elapsedRealtime();
-        if (PER_SENDER.blocked(from, now) || (!trusted && (OVERALL.blocked(EVERYONE, now) || DAILY.blocked(EVERYONE, now)))) return;
+        if (PER_SENDER.blocked(from, now) || DAILY_SENDER.blocked(from, now)) return;
+        if (!trusted && (OVERALL.blocked(EVERYONE, now) || DAILY.blocked(EVERYONE, now))) return;
         boolean codesOnly = Codes.required(c);
         if (!Codes.accept(c, cmd.pin, sentAt) && (codesOnly || !Prefs.checkPin(c, cmd.pin))) {
             if (cmd.action == CommandParser.Action.UNKNOWN) return;
             OVERALL.fail(EVERYONE, now);
             DAILY.fail(EVERYONE, now);
+            DAILY_SENDER.fail(from, now);
             if (codesOnly && trusted && Prefs.checkPin(c, cmd.pin)) Commands.reply(c, from, c.getString(R.string.codes_needed));
             if (PER_SENDER.fail(from, now) == 3) {
                 GuardService.run(c, GuardService.LOCATE_ALERT,
@@ -58,6 +62,7 @@ public class SmsCommandReceiver extends BroadcastReceiver {
             return;
         }
         PER_SENDER.reset(from);
+        DAILY_SENDER.reset(from);
         Commands.execute(c, from, cmd);
     }
 }

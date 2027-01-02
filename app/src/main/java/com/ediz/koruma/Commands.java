@@ -44,7 +44,7 @@ final class Commands {
         long now = SystemClock.elapsedRealtime();
         if (!cmd.pin.isEmpty() || CommandParser.needsPin(cmd.action)) {
             if (CHAT_PINS.blocked(from, now)) { reply(c, from, R.string.chat_blocked); return; }
-            if (!Prefs.checkPin(c, cmd.pin) && !Codes.accept(c, cmd.pin, System.currentTimeMillis())) {
+            if (!Prefs.checkPin(c, cmd.pin)) {
                 if (!cmd.pin.isEmpty()) CHAT_PINS.fail(from, now);
                 reply(c, from, cmd.pin.isEmpty() ? R.string.chat_needs_pin : R.string.wrong_pin);
                 return;

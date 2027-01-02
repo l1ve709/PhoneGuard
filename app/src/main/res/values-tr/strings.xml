@@ -76,7 +76,7 @@
     <string name="ev_exported">Aktarıldı. Dosya şifreli değildir.</string>
     <string name="ev_export_failed">Aktarma başarısız</string>
     <string name="wrong_pin">Yanlış PIN</string>
-    <string name="pin_wait">Çok fazla deneme. Bir dakika bekleyin.</string>
+    <string name="pin_wait">Çok fazla deneme. %d dk bekleyin.</string>
     <string name="notif_guard">Koruma açık</string>
     <string name="alert_fmt">🚨 PhoneGuard: %s</string>
     <string name="evt_reboot">telefon yeniden başlatıldı.</string>

@@ -158,7 +158,7 @@ It is better to know these limits before you need the app:
 - **Photos after a restart** are unavailable on Android 11 and later until PhoneGuard has been opened once. `info` tells you whether the camera is ready.
 - **The screen passcode** cannot be changed by apps.
 - **A switched-off phone** cannot be reached by any app.
-- **SMS is not encrypted**, and a command with your PIN can be read and repeated. Use [one-time codes](#one-time-codes), or at least a PIN you use nowhere else.
+- **SMS is not encrypted**, and a command with your PIN can be read and repeated. The person holding the lost phone may even see it as a notification. Use [one-time codes](#one-time-codes), or at least a PIN you use nowhere else.
 - **Switching location on** is not allowed to ordinary apps. There is [a way with a computer](#can-it-switch-location-back-on).
 
 ## Permissions

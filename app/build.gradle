@@ -36,7 +36,8 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            // Without a key the APK stays unsigned; CI signs it in a separate job
+            signingConfig signingPropsFile.exists() ? signingConfigs.release : null
         }
     }
 

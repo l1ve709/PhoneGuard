@@ -2,3 +2,4 @@
 - Remote control: buttons for your second phone instead of typed commands
 - "locate" can switch location back on, if you allow it once with adb
 - Says clearly when location is switched off
+- Stronger limits against guessed PINs; changing the clock no longer helps a thief

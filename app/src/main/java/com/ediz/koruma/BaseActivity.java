@@ -33,7 +33,9 @@ abstract class BaseActivity extends AppCompatActivity {
     protected boolean accept(String pin) {
         switch (Session.tryPin(this, pin)) {
             case OK: return true;
-            case WAIT: toast(R.string.pin_wait); return false;
+            case WAIT:
+                Toast.makeText(this, getString(R.string.pin_wait, Session.waitMinutes(this)), Toast.LENGTH_LONG).show();
+                return false;
             default: toast(R.string.wrong_pin); return false;
         }
     }
